@@ -3,7 +3,7 @@ from datetime import date
 
 import pytest
 
-from settlement.rates import DriverRate, rate_for
+from settlement.rates import DEFAULT_DRIVER, DriverRate, rate_for
 
 
 @pytest.fixture
@@ -64,3 +64,13 @@ def test_duplicate_effective_dates():
 
     with pytest.raises(ValueError):
         rate_for(rates, "DRV-001", date(2026, 1, 15))
+
+
+def test_default_rate_applies_to_drivers_without_their_own():
+    rates = [
+        DriverRate(DEFAULT_DRIVER, 50000, date(2026, 1, 1)),
+        DriverRate("DRV-002", 65000, date(2026, 1, 1)),
+    ]
+
+    assert rate_for(rates, "DRV-001", date(2026, 2, 1)) == 50000
+    assert rate_for(rates, "DRV-002", date(2026, 2, 1)) == 65000
