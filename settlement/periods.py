@@ -1,14 +1,15 @@
+
 import calendar
 from datetime import date
 
 
-def settlement_period(current_date: date) -> tuple[date, date]:
-    """Return the settlement period containing the given date."""
+def settlement_period(trip_date: date) -> tuple[date, date]:
+    """Return the settlement period containing the trip date."""
 
-    year = current_date.year
-    month = current_date.month
+    year = trip_date.year
+    month = trip_date.month
 
-    if current_date.day <= 15:
+    if trip_date.day <= 15:
         return (
             date(year, month, 1),
             date(year, month, 15),

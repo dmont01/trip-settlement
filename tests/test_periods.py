@@ -59,3 +59,19 @@ def test_december_last_day():
         date(2026, 12, 16),
         date(2026, 12, 31),
     )
+
+#Pruebas de las fronteras
+
+
+def test_day_15_belongs_to_first_fortnight():
+    assert settlement_period(date(2026, 3, 15)) == (
+        date(2026, 3, 1),
+        date(2026, 3, 15),
+    )
+
+
+def test_day_16_belongs_to_second_fortnight():
+    assert settlement_period(date(2026, 3, 16)) == (
+        date(2026, 3, 16),
+        date(2026, 3, 31),
+    )
