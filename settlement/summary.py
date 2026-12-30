@@ -12,54 +12,85 @@ from settlement.trips import Trip
 
 @dataclass(frozen=True)
 class SettledTrip:
-    """A trip together with the driver pay in force on its date."""
+    """A trip with its driver pay. Costs and net are None while it is pending."""
 
     trip: Trip
     driver_pay: int
+    rate: int  # the driver's usual rate on that date
 
     @property
-    def costs(self) -> int:
+    def special(self) -> bool:
+        """True when the trip was paid differently from the driver's rate."""
+        return self.driver_pay != self.rate
+
+    @property
+    def costs(self) -> int | None:
         trip = self.trip
+        if trip.pending:
+            return None
         return trip.fuel + trip.tolls + trip.loading + self.driver_pay
 
     @property
-    def net(self) -> int:
+    def net(self) -> int | None:
+        if self.trip.pending:
+            return None
         return self.trip.gross - self.costs
 
 
 def settle(trips: Iterable[Trip], rates: list[DriverRate]) -> list[SettledTrip]:
-    return [
-        SettledTrip(trip, rate_for(rates, trip.driver_id, trip.trip_date))
-        for trip in trips
-    ]
+    """Pay each trip what was recorded for it or, if nothing was, the rate."""
+    settled = []
+    for trip in trips:
+        rate = rate_for(rates, trip.driver_id, trip.trip_date)
+        pay = rate if trip.driver_pay is None else trip.driver_pay
+        settled.append(SettledTrip(trip, pay, rate))
+    return settled
 
 
-def group_by_period(settled: Iterable[SettledTrip]) -> dict[date, list[SettledTrip]]:
-    """Group trips by the first day of their fortnight, oldest first."""
+def _complete(settled: Iterable[SettledTrip]) -> list[SettledTrip]:
+    return [item for item in settled if not item.trip.pending]
+
+
+def group_by_period(
+    settled: Iterable[SettledTrip],
+    period: Callable[[date], tuple[date, date]] = settlement_period,
+) -> dict[date, list[SettledTrip]]:
+    """Group trips by the first day of their period (a fortnight), oldest first."""
     groups = defaultdict(list)
     for item in settled:
-        start, _ = settlement_period(item.trip.trip_date)
+        start, _ = period(item.trip.trip_date)
         groups[start].append(item)
     return dict(sorted(groups.items()))
 
 
-def totals(settled: Iterable[SettledTrip]) -> dict[str, int]:
-    items = list(settled)
+def _lunches(items: list[SettledTrip], lunch_per_day: int) -> int:
+    """One lunch per driver and day, no matter how many trips they made."""
+    days = {(item.trip.driver_id, item.trip.trip_date) for item in items}
+    return len(days) * lunch_per_day
+
+
+def totals(settled: Iterable[SettledTrip], lunch_per_day: int) -> dict[str, int]:
+    """Add up complete trips and their lunches. Pending trips are only counted."""
+    everything = list(settled)
+    items = _complete(everything)
+    lunches = _lunches(items, lunch_per_day)
     return {
         "trips": len(items),
+        "pending": len(everything) - len(items),
         "gross": sum(item.trip.gross for item in items),
-        "costs": sum(item.costs for item in items),
-        "net": sum(item.net for item in items),
+        "costs": sum(item.costs for item in items) + lunches,
+        "net": sum(item.net for item in items) - lunches,
     }
 
 
-def cost_breakdown(settled: Iterable[SettledTrip]) -> dict[str, int]:
-    items = list(settled)
+def cost_breakdown(settled: Iterable[SettledTrip], lunch_per_day: int) -> dict[str, int]:
+    items = _complete(settled)
     return {
         "fuel": sum(item.trip.fuel for item in items),
         "tolls": sum(item.trip.tolls for item in items),
         "loading": sum(item.trip.loading for item in items),
         "driver_pay": sum(item.driver_pay for item in items),
+        "lunches": _lunches(items, lunch_per_day),
     }
 
 
@@ -68,9 +99,9 @@ def rank_by(
     key: Callable[[SettledTrip], str],
     value: Callable[[SettledTrip], int],
 ) -> list[dict]:
-    """Add up `value` per `key`, highest first."""
+    """Add up `value` per `key` over complete trips, highest first."""
     groups = defaultdict(lambda: {"value": 0, "trips": 0})
-    for item in settled:
+    for item in _complete(settled):
         group = groups[key(item)]
         group["value"] += value(item)
         group["trips"] += 1
