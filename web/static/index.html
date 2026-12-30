@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resultado de viajes</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Resultado de viajes</h1>
+      <p class="muted">Datos ficticios de demostración</p>
+    </div>
+    <label>Quincena <select id="period"></select></label>
+  </header>
+
+  <main>
+    <p id="error" role="alert" hidden></p>
+    <section id="tiles" class="tiles" aria-label="Resumen de la quincena"></section>
+
+    <section class="card">
+      <h2>Utilidad neta por quincena</h2>
+      <p class="muted">Haz clic en una columna para ver esa quincena</p>
+      <div id="trend"></div>
+    </section>
+
+    <div class="grid">
+      <section class="card"><h2>En qué se va el dinero</h2><div id="costs"></div></section>
+      <section class="card"><h2>Pago a conductores</h2><div id="drivers"></div></section>
+      <section class="card"><h2>Utilidad por vehículo</h2><div id="vehicles"></div></section>
+      <section class="card"><h2>Utilidad por cliente</h2><div id="clients"></div></section>
+    </div>
+
+    <details id="detail" class="card">
+      <summary>Ver el detalle de los viajes</summary>
+      <div class="filters">
+        <label>Conductor <select id="f-driver"></select></label>
+        <label>Vehículo <select id="f-plate"></select></label>
+        <label>Cliente <select id="f-client"></select></label>
+        <button id="clear" type="button">Quitar filtros</button>
+      </div>
+      <p id="count" class="muted" aria-live="polite"></p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Viaje</th><th>Fecha</th><th>Vehículo</th><th>Conductor</th><th>Cliente</th><th>Ruta</th><th class="num">Ingreso</th><th class="num">Costos</th><th class="num">Utilidad</th></tr></thead>
+          <tbody id="rows"></tbody>
+          <tfoot id="foot"></tfoot>
+        </table>
+      </div>
+    </details>
+  </main>
+  <div id="tip" role="tooltip" hidden></div>
+</body>
+</html>
