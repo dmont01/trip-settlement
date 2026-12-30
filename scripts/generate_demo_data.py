@@ -36,7 +36,7 @@ def main() -> None:
         for driver_id, _, _ in DRIVERS:
             special = driver_id == "DRV-002"
             writer.writerow([driver_id, 65_000 if special else 50_000, "2026-01-01"])
-            writer.writerow([driver_id, 70_000 if special else 55_000, "2026-11-01"])
+            writer.writerow([driver_id, 75_000 if special else 55_000, "2026-11-01"])
 
     with (OUTPUT / "trips.csv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
