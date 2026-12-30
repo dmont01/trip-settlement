@@ -21,3 +21,9 @@ def settlement_period(trip_date: date) -> tuple[date, date]:
         date(year, month, 16),
         date(year, month, last_day),
     )
+
+
+def month_period(trip_date: date) -> tuple[date, date]:
+    """Return the whole month containing the trip date."""
+    last_day = calendar.monthrange(trip_date.year, trip_date.month)[1]
+    return trip_date.replace(day=1), trip_date.replace(day=last_day)

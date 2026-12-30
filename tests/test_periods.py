@@ -1,6 +1,6 @@
 from datetime import date
 
-from settlement.periods import settlement_period
+from settlement.periods import month_period, settlement_period
 
 
 def test_first_fortnight():
@@ -54,4 +54,12 @@ def test_day_16_belongs_to_second_fortnight():
         date(2026, 3, 16),
         date(2026, 3, 31),
     )
-    
+
+
+def test_month_goes_from_the_first_to_the_last_day():
+    assert month_period(date(2026, 4, 1)) == (date(2026, 4, 1), date(2026, 4, 30))
+    assert month_period(date(2026, 4, 30)) == (date(2026, 4, 1), date(2026, 4, 30))
+
+
+def test_month_period_in_a_leap_february():
+    assert month_period(date(2024, 2, 20)) == (date(2024, 2, 1), date(2024, 2, 29))

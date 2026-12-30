@@ -2,6 +2,8 @@
 from dataclasses import dataclass
 from datetime import date
 
+DEFAULT_DRIVER = "*"  # its rates apply to every driver without their own
+
 
 @dataclass(frozen=True)
 class DriverRate:
@@ -20,6 +22,9 @@ def rate_for(
     driver_rates = [
         rate for rate in rates
         if rate.driver_id == driver_id
+    ] or [
+        rate for rate in rates
+        if rate.driver_id == DEFAULT_DRIVER
     ]
 
     if not driver_rates:

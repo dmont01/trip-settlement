@@ -12,26 +12,34 @@
   <header>
     <div>
       <h1>Resultado de viajes</h1>
-      <p class="muted">Datos ficticios de demostración</p>
+      <p id="source" class="muted"></p>
     </div>
-    <label>Quincena <select id="period"></select></label>
+    <div class="actions">
+      <label>Ver por <select id="by">
+        <option value="fortnight">Quincena</option>
+        <option value="month">Mes</option>
+      </select></label>
+      <label><span id="period-label">Quincena</span> <select id="period"></select></label>
+      <button id="update" type="button">Actualizar datos</button>
+    </div>
   </header>
 
   <main>
     <p id="error" role="alert" hidden></p>
-    <section id="tiles" class="tiles" aria-label="Resumen de la quincena"></section>
+    <p id="status" class="muted" role="status" hidden></p>
+    <section id="tiles" class="tiles" aria-label="Resumen del período"></section>
 
     <section class="card">
-      <h2>Utilidad neta por quincena</h2>
-      <p class="muted">Haz clic en una columna para ver esa quincena</p>
+      <h2 id="trend-title">Utilidad neta por quincena</h2>
+      <p id="trend-hint" class="muted">Haz clic en una columna para ver esa quincena</p>
       <div id="trend"></div>
     </section>
 
     <div class="grid">
       <section class="card"><h2>En qué se va el dinero</h2><div id="costs"></div></section>
       <section class="card"><h2>Pago a conductores</h2><div id="drivers"></div></section>
-      <section class="card"><h2>Utilidad por vehículo</h2><div id="vehicles"></div></section>
-      <section class="card"><h2>Utilidad por cliente</h2><div id="clients"></div></section>
+      <section class="card"><h2>Utilidad por vehículo</h2><p class="muted">Antes de restar almuerzos</p><div id="vehicles"></div></section>
+      <section class="card"><h2>Utilidad por cliente</h2><p class="muted">Antes de restar almuerzos</p><div id="clients"></div></section>
     </div>
 
     <details id="detail" class="card">
