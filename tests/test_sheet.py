@@ -87,3 +87,11 @@ def test_a_missing_column_is_named():
 def test_a_sheet_without_trips_is_an_error(rows):
     with pytest.raises(SheetError):
         read_sheet(rows)
+
+
+def test_the_payment_date_is_optional_and_cannot_be_before_the_trip():
+    header = [*HEADER, "Fecha Pago"]
+    assert read_sheet([header, [*row(), ""]])[0].pay_date is None
+    assert str(read_sheet([header, [*row(), "20/02/2026"]])[0].pay_date) == "2026-02-20"
+    with pytest.raises(SheetError, match="anterior"):
+        read_sheet([header, [*row(), "2026-02-01"]])

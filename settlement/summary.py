@@ -117,6 +117,27 @@ def cost_breakdown(settled: Iterable[SettledTrip], lunch_per_day: int) -> dict[s
     }
 
 
+def paid_between(settled: Iterable[SettledTrip], start: date, end: date) -> list[SettledTrip]:
+    """Trips whose driver is paid in the period, even if the trip was before it.
+
+    Only the payment moves: income and net stay in the period of the trip.
+    """
+    return [i for i in settled if start <= (i.trip.pay_date or i.trip.trip_date) <= end]
+
+
+def matching(
+    settled: Iterable[SettledTrip],
+    driver: str | None = None, plate: str | None = None, client: str | None = None,
+) -> list[SettledTrip]:
+    """Trips that meet every filter given."""
+    return [
+        i for i in settled
+        if driver in (None, i.trip.driver_name)
+        and plate in (None, i.trip.plate)
+        and client in (None, i.trip.client)
+    ]
+
+
 def rank_by(
     settled: Iterable[SettledTrip],
     key: Callable[[SettledTrip], str],
