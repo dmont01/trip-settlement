@@ -89,12 +89,16 @@ def save_trips(path: Path, trips: Iterable[Trip]) -> None:
 
 
 def load_rates(path: Path) -> list[DriverRate]:
+    """Read driver rates, failing with the line number if any row is invalid."""
+    rates = []
     with path.open(encoding="utf-8", newline="") as file:
-        return [
-            DriverRate(
-                driver_id=row["driver_id"],
-                amount=_amount(row["amount"]),
-                valid_from=date.fromisoformat(row["valid_from"]),
-            )
-            for row in csv.DictReader(file)
-        ]
+        for line, row in enumerate(csv.DictReader(file), start=2):
+            try:
+                rates.append(DriverRate(
+                    driver_id=row["driver_id"],
+                    amount=_amount(row["amount"]),
+                    valid_from=date.fromisoformat(row["valid_from"]),
+                ))
+            except (KeyError, TypeError, ValueError) as error:
+                raise ValueError(f"{path.name}, line {line}: {error}") from error
+    return rates

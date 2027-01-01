@@ -83,6 +83,29 @@ def totals(settled: Iterable[SettledTrip], lunch_per_day: int) -> dict[str, int]
     }
 
 
+def _percent(part: int, whole: int) -> int:
+    """Whole percentage, halves rounded up. Integers only, so no float is involved."""
+    return (200 * part + whole) // (2 * whole)
+
+
+def margin_percent(period: dict[str, int]) -> int:
+    """How much of the income is left as net result."""
+    return _percent(period["net"], period["gross"]) if period["gross"] else 0
+
+
+def change_percent(now: int, before: int) -> int | None:
+    """Change against the previous value, or None if there is nothing to compare."""
+    return _percent(now - before, abs(before)) if before else None
+
+
+def changes(now: dict[str, int], before: dict[str, int] | None) -> dict[str, int | None]:
+    """Change of each total against the previous period, if there is one."""
+    return {
+        key: change_percent(now[key], before[key]) if before else None
+        for key in ("net", "gross", "costs", "trips")
+    }
+
+
 def cost_breakdown(settled: Iterable[SettledTrip], lunch_per_day: int) -> dict[str, int]:
     items = _complete(settled)
     return {

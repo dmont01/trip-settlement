@@ -133,3 +133,13 @@ def test_month_detail_matches_its_summary():
 
 def test_an_unknown_grouping_is_rejected():
     assert client.get("/api/periods?by=week").status_code == 422
+
+
+@pytest.mark.parametrize("by", ["fortnight", "month"])
+def test_summary_compares_with_the_previous_period(by):
+    first, second = client.get(f"/api/periods?by={by}").json()[:2]
+    changes = client.get(f"/api/periods/{first['start']}/summary?by={by}").json()["changes"]
+    assert set(changes.values()) == {None}
+    body = client.get(f"/api/periods/{second['start']}/summary?by={by}").json()
+    assert body["changes"]["gross"] == round((second["gross"] / first["gross"] - 1) * 100)
+    assert body["margin"] == round(second["net"] / second["gross"] * 100)

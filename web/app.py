@@ -12,8 +12,10 @@ from fastapi.staticfiles import StaticFiles
 from settlement.periods import month_period, settlement_period
 from settlement.summary import (
     SettledTrip,
+    changes,
     cost_breakdown,
     group_by_period,
+    margin_percent,
     rank_by,
     settle,
     totals,
@@ -107,8 +109,14 @@ def update() -> dict:
 @app.get("/api/periods/{start}/summary")
 def period_summary(start: date, by: Grouping = "fortnight") -> dict:
     items = _trips_in(start, by)
+    now = totals(items, source.lunch_per_day)
+    groups = _grouped(by)
+    earlier = [day for day in groups if day < start]
+    before = totals(groups[max(earlier)], source.lunch_per_day) if earlier else None
     return {
-        "totals": totals(items, source.lunch_per_day),
+        "totals": now,
+        "margin": margin_percent(now),
+        "changes": changes(now, before),
         "costs": cost_breakdown(items, source.lunch_per_day),
         "vehicles": rank_by(items, lambda i: i.trip.plate, lambda i: i.net),
         "clients": rank_by(items, lambda i: i.trip.client, lambda i: i.net),

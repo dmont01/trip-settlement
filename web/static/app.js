@@ -53,9 +53,8 @@ function addTip(node, text) {
   node.addEventListener("pointerleave", () => { $("tip").hidden = true; });
 }
 
-function change(now, before, higherIsBetter) {
-  if (!before) return el("span", { className: "muted", textContent: `Sin ${VIEWS[by].previous}` });
-  const percent = Math.round(((now - before) / Math.abs(before)) * 100);
+function change(percent, higherIsBetter) {
+  if (percent === null) return el("span", { className: "muted", textContent: `Sin ${VIEWS[by].previous}` });
   if (percent === 0) return el("span", { className: "muted", textContent: `Igual que ${VIEWS[by].article} ${VIEWS[by].previous}` });
   const good = higherIsBetter === null ? "muted" : (percent > 0) === higherIsBetter ? "up" : "down";
   return el("span", { className: good, textContent: `${percent > 0 ? "▲" : "▼"} ${Math.abs(percent)} % vs. ${VIEWS[by].previous}` });
@@ -63,8 +62,7 @@ function change(now, before, higherIsBetter) {
 
 const pendingText = (count) => `${count} ${count === 1 ? "pendiente" : "pendientes"}`;
 
-function renderTiles(now, before) {
-  const margin = now.gross ? Math.round((now.net / now.gross) * 100) : 0;
+function renderTiles({ totals: now, margin, changes }) {
   const label = (key, name) => {
     if (key === "net") return `${name} · margen ${margin} %`;
     if (key === "trips" && now.pending) return `${name} · ${pendingText(now.pending)}`;
@@ -81,7 +79,7 @@ function renderTiles(now, before) {
       el("span", { className: "muted", textContent: label(key, name) }),
       el("strong", { textContent: value }),
       // More trips usually means more fuel, so a cost change is shown without judging it.
-      change(now[key], before?.[key], key === "costs" ? null : higherIsBetter))));
+      change(changes[key], key === "costs" ? null : higherIsBetter))));
 }
 
 // Narrow columns put the month on a second line so labels never overlap.
@@ -199,8 +197,7 @@ async function select(start) {
     ]);
     if (selected !== start || by !== view) return; // A newer selection already replaced this one.
     trips = list;
-    const index = periods.findIndex((period) => period.start === start);
-    renderTiles(summary.totals, periods[index - 1]);
+    renderTiles(summary);
     renderTrend();
     const costs = Object.entries(summary.costs).map(([key, value]) => ({ name: COST_NAMES[key], value }));
     renderBars("costs", costs.sort((a, b) => b.value - a.value));

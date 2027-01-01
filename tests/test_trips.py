@@ -1,6 +1,9 @@
+from datetime import date
+
 import pytest
 
-from settlement.trips import load_trips, save_trips
+from settlement.rates import DriverRate
+from settlement.trips import load_rates, load_trips, save_trips
 
 HEADER = "trip_id,trip_date,plate,driver_id,driver_name,client,origin,destination,gross,fuel,tolls,loading\n"
 GOOD = "T-1,2026-02-10,DEMO-01,DRV-001,Demo,Client,A,B,500000,100000,0,0\n"
@@ -59,3 +62,23 @@ def test_saved_trips_can_be_read_back(tmp_path):
     save_trips(saved, original)
     assert load_trips(saved) == original
     assert [path.name for path in tmp_path.iterdir()] == ["saved.csv", "trips.csv"]
+
+
+def write_rates(tmp_path, *rows):
+    path = tmp_path / "rates.csv"
+    path.write_text("driver_id,amount,valid_from\n" + "\n".join(rows), encoding="utf-8")
+    return path
+
+
+def test_loads_driver_rates(tmp_path):
+    rates = load_rates(write_rates(tmp_path, "*,50000,2026-01-01", "Demo,65000,2026-03-01"))
+    assert rates == [
+        DriverRate("*", 50_000, date(2026, 1, 1)),
+        DriverRate("Demo", 65_000, date(2026, 3, 1)),
+    ]
+
+
+@pytest.mark.parametrize("bad", ["Demo,-1,2026-01-01", "Demo,65.5,2026-01-01", "Demo,65000,ayer", "Demo"])
+def test_reports_the_line_of_an_invalid_rate(tmp_path, bad):
+    with pytest.raises(ValueError, match="rates.csv, line 3"):
+        load_rates(write_rates(tmp_path, "*,50000,2026-01-01", bad))
