@@ -235,7 +235,7 @@ function scanGmail() {
   const when = $("gmail-when").value;
   const day = when === "day" ? $("gmail-day").value : when === "month" ? $("gmail-month").value && `${$("gmail-month").value}-01` : "";
   const url = `/api/gmail/invoices?${new URLSearchParams({ when, ...(day && { day }) })}`;
-  return invoiceAction($("gmail-scan"), url, "Buscando en Gmail… Un mes completo puede tardar un minuto.", (r) => [
+  return invoiceAction($("gmail-scan"), url, "Buscando en Gmail… Google permite unos 75 correos por minuto: un mes puede tardar varios.", (r) => [
     `Correos del ${r.start}${r.end === r.start ? "" : ` al ${r.end}`}: ${r.found} facturas leídas, ${r.added} nuevas`,
     ...(r.skipped.length ? ["Archivos que no se añadieron:", ...r.skipped] : []),
   ].join("\n"));

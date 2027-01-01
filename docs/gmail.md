@@ -28,6 +28,9 @@ publicarla, el permiso vence cada 7 días.
 Las fechas son las del correo, no las de la factura. No se busca en spam ni en la
 papelera. Una factura repetida no se añade dos veces.
 
+Google permite leer unos 75 correos con factura por minuto. Si un mes tiene más, la app
+espera y continúa sola; no cierres la página.
+
 `gmail_client.json` y `gmail_token.json` son como contraseñas: no se envían ni se suben.
 Para retirar el permiso, entra en <https://myaccount.google.com/connections> y borra
 `data/private/gmail_token.json`.

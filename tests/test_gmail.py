@@ -95,6 +95,41 @@ def test_problems_are_explained_without_details(mail, text):
     assert "secret" not in str(error.value)
 
 
+LIMIT = {"error": {"errors": [{"reason": "rateLimitExceeded"}]}}
+
+
+class BusyMail(FakeMail):
+    """Says "too fast" to some of the calls, by their position."""
+
+    def __init__(self, messages, busy, status=403):
+        super().__init__(messages)
+        self.busy, self.busy_status = busy, status
+
+    def get(self, url, params, timeout):
+        response = super().get(url, params, timeout)
+        if len(self.calls) in self.busy:
+            response.status_code = self.busy_status
+            response._content = json.dumps(LIMIT).encode()
+        return response
+
+
+@pytest.mark.parametrize("status", [403, 429])
+def test_when_google_asks_to_slow_down_it_waits_and_continues(monkeypatch, status):
+    waits = []
+    monkeypatch.setattr(gmail, "sleep", waits.append)
+    messages = {key: message(at(31, 9), attachment(f"{key}.xml", data=encoded(b"x"))) for key in "ab"}
+    assert len(files(BusyMail(messages, {3, 4}, status))) == 2
+    assert waits == list(gmail.WAITS[:2])
+
+
+def test_if_google_never_answers_the_limit_is_explained(monkeypatch):
+    waits = []
+    monkeypatch.setattr(gmail, "sleep", waits.append)
+    with pytest.raises(gmail.GmailError, match="límite"):
+        files(BusyMail({}, range(99)))
+    assert sum(waits) > 60  # the limit is per minute
+
+
 class FakeFlow:
     def __init__(self, error=None):
         self.error = error

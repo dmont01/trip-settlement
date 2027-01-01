@@ -11,6 +11,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
+from time import sleep
 from urllib.parse import quote
 
 import requests
@@ -27,6 +28,10 @@ CLIENT = "gmail_client.json"  # downloaded from Google: says which app is asking
 TOKEN = "gmail_token.json"  # the permission the user gave; works like a password
 MAX_FILE = 10_000_000  # bytes
 LOGIN_SECONDS = 180
+# Google allows about 75 messages with an invoice per minute. Past that it refuses, and
+# the minute has to go by.
+WAITS = (10, 20, 40)
+TOO_FAST = {"rateLimitExceeded", "userRateLimitExceeded"}
 
 
 class GmailError(Exception):
@@ -70,15 +75,32 @@ def open_session(folder: Path) -> AuthorizedSession:
         raise GmailError("Gmail no está conectado. Pulsa «Conectar Gmail».") from None
 
 
+def _too_fast(response) -> bool:
+    if response.status_code == 429:
+        return True
+    try:
+        errors = response.json()["error"]["errors"]
+        return response.status_code == 403 and any(e["reason"] in TOO_FAST for e in errors)
+    except (ValueError, KeyError, TypeError):
+        return False
+
+
 def _get(session, url: str, **params) -> dict:
     try:
         response = session.get(url, params=params, timeout=30)
+        for seconds in WAITS:
+            if not _too_fast(response):
+                break
+            sleep(seconds)
+            response = session.get(url, params=params, timeout=30)
         if response.ok:
             return response.json()
     except RefreshError:
         raise GmailError("El permiso de Gmail venció o se retiró. Pulsa «Conectar Gmail».") from None
     except (GoogleAuthError, requests.RequestException, json.JSONDecodeError):
         raise GmailError("No se pudo leer Gmail: revisa tu conexión a Internet.") from None
+    if _too_fast(response):
+        raise GmailError("Gmail llegó a su límite por minuto. Espera un momento y repite la búsqueda.")
     if response.status_code == 403:
         raise GmailError("Google no dio permiso: habilita Gmail API y acepta la lectura del correo.")
     raise GmailError(f"Gmail respondió con un error ({response.status_code}).")

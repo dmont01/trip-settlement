@@ -298,6 +298,21 @@ def test_mail_invoices_are_added_once_and_the_rest_is_reported(monkeypatch, tmp_
     assert len(client.get("/api/invoices").json()) == 1
 
 
+def test_what_was_read_before_a_problem_is_kept(monkeypatch, tmp_path):
+    content = (web_app.source.folder / "factura-ejemplo.xml").read_bytes()
+    scan_with(monkeypatch, tmp_path, [])
+
+    def breaks(*days):
+        yield web_app.gmail.MailFile("a.xml", content)
+        raise web_app.gmail.GmailError("Se cortó.")
+
+    monkeypatch.setattr(web_app.gmail, "find_files", breaks)
+    response = client.post("/api/gmail/invoices?when=today")
+    assert response.status_code == 502
+    assert "1" in response.json()["detail"][1]
+    assert len(client.get("/api/invoices").json()) == 1
+
+
 def test_a_date_is_needed_for_one_day(monkeypatch, tmp_path):
     scan_with(monkeypatch, tmp_path, [])
     assert client.post("/api/gmail/invoices?when=day").status_code == 422

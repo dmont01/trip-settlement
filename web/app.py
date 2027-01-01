@@ -348,7 +348,9 @@ def scan_gmail(when: Literal["today", "yesterday", "day", "month"], day: date | 
                 except InvoiceError as error:
                     skipped.append(f"{file.name}: {error}")
     except gmail.GmailError as error:
-        raise HTTPException(status_code=502, detail=[str(error)]) from error
+        # What was read is good: keep it, and searching again completes the rest.
+        kept = f"Facturas nuevas antes del problema: {_keep(found)}."
+        raise HTTPException(status_code=502, detail=[str(error), kept]) from error
     return {"start": start, "end": end, "found": len(found), "added": _keep(found), "skipped": skipped}
 
 
