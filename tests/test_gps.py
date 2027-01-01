@@ -4,7 +4,8 @@ from datetime import date
 import pytest
 import requests
 
-from scripts import check_gps_mileage as gps
+from scripts import check_gps_mileage as script
+from web import gps
 
 IMEI = "000000000000001"
 ACCESS = {"account": "demo", "secret_key": "fictional-key", "imei": IMEI}
@@ -127,14 +128,55 @@ def test_missing_settings_are_reported(tmp_path):
     (["camion-1", "01/01/2026"], "año-mes-día"),
 ])
 def test_wrong_arguments_are_explained(tmp_path, monkeypatch, capsys, arguments, message):
-    monkeypatch.setattr(gps, "SETTINGS", write(tmp_path, SETTINGS))
-    assert gps.main(arguments) == 1
+    monkeypatch.setattr(script, "SETTINGS", write(tmp_path, SETTINGS))
+    assert script.main(arguments) == 1
     assert message in capsys.readouterr().out
 
 
 def test_shows_the_result(tmp_path, monkeypatch, capsys):
     session = FakeSession({"code": 0, "accessToken": "token", "miles": 123.4, "runTime": 7260})
-    monkeypatch.setattr(gps, "SETTINGS", write(tmp_path, SETTINGS))
-    monkeypatch.setattr(gps.requests, "Session", lambda: session)
-    assert gps.main(["camion-1", "2026-01-01"]) == 0
+    monkeypatch.setattr(script, "SETTINGS", write(tmp_path, SETTINGS))
+    monkeypatch.setattr(script.requests, "Session", lambda: session)
+    assert script.main(["camion-1", "2026-01-01"]) == 0
     assert "123.4 km, 2 h 1 min" in capsys.readouterr().out
+
+
+TODAY = date(2026, 1, 4)
+
+
+def fetch(tmp_path, session, known=(), settings=SETTINGS, plates=("DEMO",)):
+    path = write(tmp_path, settings)
+    return gps.fetch_missing(
+        path, list(known), plates, date(2026, 1, 1), TODAY, lambda: session, lambda _: None)
+
+
+def test_only_finished_days_that_are_missing_are_asked(tmp_path):
+    session = FakeSession({"code": 0, "accessToken": "token", "miles": 1.5})
+    known = [gps.DayMileage(date(2026, 1, 2), "DEMO", 7)]
+    found, _ = fetch(tmp_path, session, known)
+    assert [(i.day.day, i.meters) for i in found] == [(1, 1500), (3, 1500)]
+
+
+def test_a_truck_without_data_is_reported_and_the_other_continues(tmp_path):
+    found, [problem] = fetch(tmp_path, FakeSession({"code": 0, "accessToken": "t", "miles": 1}))
+    assert len(found) == 3
+    assert "camion-2" in problem
+
+
+def test_days_without_distance_are_not_saved_as_zero(tmp_path):
+    found, problems = fetch(tmp_path, FakeSession({"code": 0, "accessToken": "t"}))
+    assert found == []
+    assert "3 días" in problems[0]
+
+
+def test_an_unknown_plate_asks_for_it(tmp_path):
+    session = FakeSession({"code": 0, "accessToken": "t", "miles": 1})
+    found, problems = fetch(tmp_path, session, plates=["OTHER"])
+    assert (found, session.calls) == ([], [])
+    assert "plate" in problems[0]
+
+
+def test_mileage_survives_being_saved(tmp_path):
+    rows = [gps.DayMileage(date(2026, 1, 1), "A", 0), gps.DayMileage(date(2026, 1, 2), "A", 1234)]
+    gps.save_mileage(tmp_path / "m.csv", reversed(rows))
+    assert gps.load_mileage(tmp_path / "m.csv") == rows
