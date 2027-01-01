@@ -37,10 +37,11 @@ def _add_missing(session, spreadsheet_id: str, target: tuple[str, list[str]], ne
     known = {row[last] for row in rows if len(row) > last}
     missing = sorted((row for row in new if row[last] not in known), key=lambda row: row[0])
     if missing:
+        # OVERWRITE fills the empty rows after the last one, which already have their format.
         # RAW: a text from an invoice that starts with "=" stays a text, not a formula.
         google_request(
             session, spreadsheet_id,
-            f"/values/{tab}!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",
+            f"/values/{tab}!A1:append?valueInputOption=RAW&insertDataOption=OVERWRITE",
             PROBLEMS, {"values": ([] if rows else [columns]) + missing})
     return len(missing)
 

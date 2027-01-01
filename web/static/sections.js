@@ -283,7 +283,7 @@ function mailSearches() {
 async function scanGmail() {
   const searches = mailSearches();
   if (!searches.length) {
-    $("invoice-status").textContent = "Elige una fecha que no sea futura";
+    $("invoice-status").textContent = "No se buscó nada: elige una fecha que no sea futura.";
     return;
   }
   const [button, skipped, totals, problem] = [$("gmail-scan"), [], {}, []];
@@ -306,13 +306,17 @@ async function scanGmail() {
       break;
     }
   }
-  $("invoice-status").textContent = [...problem, ...summary(),
+  const hint = $("gmail-when").value === "month" ? [`Para ver sus peajes y totales, elige ${$("gmail-month").value} arriba.`] : [];
+  $("invoice-status").textContent = [...problem, ...summary(), ...hint,
     ...(skipped.length ? ["Archivos que no se añadieron:", ...skipped] : [])].join("\n");
   button.disabled = false;
   await loadInvoices();
 }
 
 function chooseMailDays() {
+  // Start with the period on screen, so the search never begins empty.
+  $("gmail-day").value ||= selected;
+  $("gmail-month").value ||= selected.slice(0, 7);
   $("gmail-day").hidden = $("gmail-when").value !== "day";
   $("gmail-month").hidden = $("gmail-when").value !== "month";
 }

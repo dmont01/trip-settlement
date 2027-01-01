@@ -42,7 +42,7 @@ def test_only_missing_invoices_are_added_at_the_end():
     new = [invoice("k1"), invoice("k3", 30), invoice("k2", 29, gallons=0)]
     assert save(sheet, "abc", new) == {"invoices": 2, "tolls": 0}
     [(url, rows)] = sheet.sent
-    assert ":append?valueInputOption=RAW" in url
+    assert ":append?valueInputOption=RAW&insertDataOption=OVERWRITE" in url
     assert rows == [
         [46385, "F1", "Demo", "Diésel", "DEMO-01", "", 110_500, "k2"],
         [46386, "F1", "Demo", "Diésel", "DEMO-01", 10.5, 110_500, "k3"],
