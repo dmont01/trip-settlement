@@ -15,6 +15,8 @@ from google.auth.exceptions import GoogleAuthError
 from google.auth.transport.requests import AuthorizedSession
 from google.oauth2.service_account import Credentials
 
+from settlement.records import TABS, keep_columns
+
 DATA = Path(__file__).resolve().parent.parent / "data"
 DEMO_LUNCH_PER_DAY = 15_000  # fictional; whole pesos per driver and worked day
 READ_ONLY = ["https://www.googleapis.com/auth/spreadsheets.readonly"]
@@ -35,13 +37,12 @@ class Source:
     demo: bool
     folder: Path  # holds rates.csv and trips.csv
     lunch_per_day: int
-    read_rows: Callable[[], list[list[str]]]
+    read_rows: Callable[[], list[list[str]]]  # the trips
+    read_tabs: Callable[[], dict[str, list[list[str]]]]  # every other tab that exists
 
 
-def google_rows(session, spreadsheet_id: str, sheet_name: str) -> list[list[str]]:
-    """Read every cell of one sheet as it is displayed."""
-    cells = quote(f"'{sheet_name}'", safe="")
-    url = f"https://sheets.googleapis.com/v4/spreadsheets/{quote(spreadsheet_id, safe='')}/values/{cells}"
+def _google(session, spreadsheet_id: str, rest: str) -> dict:
+    url = f"https://sheets.googleapis.com/v4/spreadsheets/{quote(spreadsheet_id, safe='')}{rest}"
     try:
         response = session.get(url, timeout=20)
     except GoogleAuthError as error:
@@ -53,12 +54,32 @@ def google_rows(session, spreadsheet_id: str, sheet_name: str) -> list[list[str]
     if not response.ok:
         status = response.status_code
         raise SourceError(PROBLEMS.get(status, f"Google respondió con un error ({status})"))
-    return response.json().get("values", [])
+    return response.json()
+
+
+def google_rows(session, spreadsheet_id: str, sheet_name: str) -> list[list[str]]:
+    """Read every cell of one sheet as it is displayed."""
+    cells = quote(f"'{sheet_name}'", safe="")
+    return _google(session, spreadsheet_id, f"/values/{cells}").get("values", [])
+
+
+def google_tabs(session, spreadsheet_id: str) -> dict[str, list[list[str]]]:
+    """Read the known tabs that exist, keeping only the columns the app uses."""
+    sheets = _google(session, spreadsheet_id, "?fields=sheets.properties.title").get("sheets", [])
+    names = [name for name in TABS if name in {sheet["properties"]["title"] for sheet in sheets}]
+    tabs = {name: keep_columns(google_rows(session, spreadsheet_id, name), TABS[name][2]) for name in names}
+    return {name: rows for name, rows in tabs.items() if rows}
 
 
 def _demo_rows() -> list[list[str]]:
     with (DATA / "demo" / "sheet.csv").open(encoding="utf-8", newline="") as file:
         return list(csv.reader(file))
+
+
+def saved_tabs(folder: Path) -> dict[str, list[list[str]]]:
+    """The tabs as they were the last time they were read."""
+    path = folder / "tabs.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
 def _private_source(folder: Path) -> Source:
@@ -73,7 +94,7 @@ def _private_source(folder: Path) -> Source:
     if type(lunch) is not int or lunch < 0:
         raise SourceError("«lunch_per_day» debe ser un número entero de pesos")
 
-    def read_rows() -> list[list[str]]:
+    def google(read: Callable, *names: str):
         key = folder / "credentials.json"
         if not key.exists():
             raise SourceError(f"Falta la clave de Google: {key}. Mira docs/google-sheets.md")
@@ -82,15 +103,20 @@ def _private_source(folder: Path) -> Source:
         except (OSError, ValueError, GoogleAuthError) as error:
             raise SourceError("credentials.json no es una clave de cuenta de servicio") from error
         with AuthorizedSession(credentials) as session:
-            return google_rows(session, spreadsheet_id, sheet_name)
+            return read(session, spreadsheet_id, *names)
 
-    return Source(demo=False, folder=folder, lunch_per_day=lunch, read_rows=read_rows)
+    return Source(
+        demo=False, folder=folder, lunch_per_day=lunch,
+        read_rows=lambda: google(google_rows, sheet_name),
+        read_tabs=lambda: google(google_tabs),
+    )
 
 
 def load_source(mode: str, private_folder: Path = DATA / "private") -> Source:
     """The demo unless private data is asked for by name."""
     if mode == "demo":
-        return Source(True, DATA / "demo", DEMO_LUNCH_PER_DAY, _demo_rows)
+        folder = DATA / "demo"
+        return Source(True, folder, DEMO_LUNCH_PER_DAY, _demo_rows, lambda: saved_tabs(folder))
     if mode == "private":
         return _private_source(private_folder)
     raise SourceError(f"TRIP_DATA debe ser «demo» o «private», no «{mode}»")

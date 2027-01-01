@@ -7,6 +7,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
+  <script src="sections.js" defer></script>
 </head>
 <body>
   <header>
@@ -24,9 +25,23 @@
     </div>
   </header>
 
+  <nav id="nav" aria-label="Secciones">
+    <a href="#resumen">Resumen</a>
+    <a href="#viajes">Viajes</a>
+    <a href="#vehiculos">Vehículos</a>
+    <a href="#conductores">Conductores</a>
+    <a href="#clientes">Clientes</a>
+    <a href="#creditos">Créditos</a>
+    <a href="#facturas">Facturas</a>
+    <a href="#personal" hidden>Familia y personal</a>
+  </nav>
+
   <main>
     <p id="error" role="alert" hidden></p>
     <p id="status" class="muted" role="status" hidden></p>
+
+    <div id="s-resumen" class="view">
+    <section id="alerts" class="card" hidden><h2>Por revisar</h2><ul id="alert-list"></ul></section>
     <section id="tiles" class="tiles" aria-label="Resumen del período"></section>
 
     <section class="card">
@@ -42,23 +57,78 @@
       <section class="card"><h2>Utilidad por cliente</h2><p class="muted">Antes de restar almuerzos</p><div id="clients"></div></section>
     </div>
 
-    <details id="detail" class="card">
-      <summary>Ver el detalle de los viajes</summary>
-      <div class="filters">
-        <label>Conductor <select id="f-driver"></select></label>
-        <label>Vehículo <select id="f-plate"></select></label>
-        <label>Cliente <select id="f-client"></select></label>
-        <button id="clear" type="button">Quitar filtros</button>
+    </div>
+
+    <div id="s-viajes" class="view" hidden>
+      <section class="card">
+        <h2>Detalle de los viajes</h2>
+        <div class="filters">
+          <label>Conductor <select id="f-driver"></select></label>
+          <label>Vehículo <select id="f-plate"></select></label>
+          <label>Cliente <select id="f-client"></select></label>
+          <button id="clear" type="button">Quitar filtros</button>
+        </div>
+        <p id="count" class="muted" aria-live="polite"></p>
+        <div id="trip-table" class="scroll"></div>
+      </section>
+    </div>
+
+    <div id="s-vehiculos" class="view" hidden>
+      <section class="card">
+        <h2>Resultado por vehículo</h2>
+        <p class="muted">Utilidad de los viajes menos los gastos pagados. Los almuerzos no se reparten entre vehículos.</p>
+        <div id="vehicle-table" class="scroll"></div>
+        <div id="gps" class="filters" hidden>
+          <button id="mileage" type="button">Traer kilómetros del GPS</button>
+          <span id="mileage-status" class="muted" role="status"></span>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Consumo de combustible</h2>
+        <p class="muted">Usa todos los tanqueos registrados, no solo los de este período</p>
+        <div id="consumption" class="scroll"></div>
+      </section>
+      <div class="grid">
+        <section class="card"><h2>Gastos por tipo</h2><div id="kinds"></div></section>
+        <section class="card"><h2>Documentos</h2><div id="vehicle-documents" class="scroll"></div></section>
       </div>
-      <p id="count" class="muted" aria-live="polite"></p>
-      <div class="scroll">
-        <table>
-          <thead><tr><th>Viaje</th><th>Fecha</th><th>Vehículo</th><th>Conductor</th><th>Cliente</th><th>Ruta</th><th class="num">Ingreso</th><th class="num">Costos</th><th class="num">Utilidad</th></tr></thead>
-          <tbody id="rows"></tbody>
-          <tfoot id="foot"></tfoot>
-        </table>
-      </div>
-    </details>
+      <section class="card"><h2>Gastos del período</h2><div id="expense-table" class="scroll"></div></section>
+    </div>
+
+    <div id="s-conductores" class="view" hidden>
+      <section class="card"><h2>Pago a conductores</h2><p id="late" class="muted"></p><div id="driver-bars"></div></section>
+      <section class="card"><h2>Vencimiento de la ARL</h2><div id="driver-documents" class="scroll"></div></section>
+    </div>
+
+    <div id="s-clientes" class="view" hidden>
+      <section class="card"><h2>Utilidad por cliente</h2><p class="muted">Antes de restar almuerzos</p><div id="client-table" class="scroll"></div></section>
+    </div>
+
+    <div id="s-creditos" class="view" hidden>
+      <section class="card">
+        <h2>Créditos</h2>
+        <p class="muted">Todos los créditos, sin importar el período. El saldo es aproximado: el oficial es el de la entidad. Las cuotas no se restan de la utilidad, para no contar dos veces lo que se compró.</p>
+        <div id="credit-table" class="scroll"></div>
+      </section>
+    </div>
+
+    <div id="s-facturas" class="view" hidden>
+      <section class="card">
+        <h2>Facturas electrónicas</h2>
+        <p class="muted">Elige los archivos .zip o .xml que llegan al correo. Se leen y guardan solo en este computador. No se suman solas a los gastos.</p>
+        <div class="filters"><label>Archivos <input id="files" type="file" accept=".zip,.xml" multiple></label></div>
+        <p id="invoice-status" class="muted multiline" role="status"></p>
+        <div id="invoice-table" class="scroll"></div>
+      </section>
+    </div>
+
+    <div id="s-personal" class="view" hidden>
+      <section class="card">
+        <h2>Familia y personal</h2>
+        <p class="muted">Separado de la empresa: no cambia ninguna otra cifra. No la muestres en la junta.</p>
+        <div id="personal-table" class="scroll"></div>
+      </section>
+    </div>
   </main>
   <div id="tip" role="tooltip" hidden></div>
 </body>

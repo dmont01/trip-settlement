@@ -3,7 +3,7 @@ import json
 import pytest
 import requests
 
-from web.source import SourceError, google_rows, load_source
+from web.source import SourceError, google_rows, google_tabs, load_source
 
 
 class FakeSession:
@@ -76,3 +76,20 @@ def test_private_mode_without_settings_does_not_fall_back_to_the_demo(tmp_path):
 def test_an_unknown_mode_is_an_error(tmp_path):
     with pytest.raises(SourceError, match="TRIP_DATA"):
         load_source("real", tmp_path)
+
+
+def test_only_known_tabs_and_columns_are_read():
+    asked = []
+
+    class Session(FakeSession):
+        def get(self, url, **options):
+            asked.append(url)
+            self.body = (
+                {"sheets": [{"properties": {"title": name}} for name in ("Conductores", "Préstamos")]}
+                if "fields=" in url else
+                {"values": [["Nombre Conductor", "N° Documento", "Vencimiento ARL"], ["Ana", "123", "2027-01-01"]]})
+            return super().get(url, **options)
+
+    tabs = google_tabs(Session(), "abc")
+    assert tabs == {"Conductores": [["Nombre Conductor", "Vencimiento ARL"], ["Ana", "2027-01-01"]]}
+    assert len(asked) == 2

@@ -3,9 +3,13 @@
 - rates.csv: driver rates.
 - trips.csv: what the dashboard shows when it starts.
 - sheet.csv: a fictional trip spreadsheet with newer data, read by the update button.
+- tabs.json: the other tabs: expenses, fuel, credits, documents and family.
+- mileage.csv: kilometers per day, as the GPS would give them.
+- factura-ejemplo.xml: an electronic invoice to try the upload.
 """
 
 import csv
+import json
 import random
 from datetime import date, timedelta
 from pathlib import Path
@@ -88,6 +92,98 @@ def write(name: str, rows: list) -> None:
         csv.writer(file, lineterminator="\n").writerows(rows)
 
 
+def make_mileage(trips: list[dict]) -> list[tuple]:
+    """Two vehicles have GPS. A day without trips is a real zero, not a gap."""
+    rng = random.Random(11)
+    rows, day = [], START
+    while day <= SHEET_END:
+        for _, plate in DRIVERS[:2]:
+            count = sum(t["trip_date"] == day and t["plate"] == plate for t in trips)
+            rows.append((day, plate, count * rng.randrange(180_000, 330_000)))
+        day += timedelta(days=1)
+    return rows
+
+
+def make_fills(mileage: list[tuple]) -> list[list]:
+    """Fill up every other Saturday with what the vehicle used since the last time."""
+    rng = random.Random(13)
+    rows, used = [], {}
+    for day, plate, meters in mileage:
+        if day.weekday() == 5 and day.isocalendar().week % 2 == 0:
+            gallons = used.get(plate, 0) * 1000 // rng.randrange(17_500, 20_500) or 9_000
+            price = 11_050
+            rows.append([day, plate, f"{gallons // 1000}.{gallons % 1000:03}", money(price),
+                         money(gallons * price // 1000), "Sí"])
+            used[plate] = 0
+        used[plate] = used.get(plate, 0) + meters
+    return rows
+
+
+def make_tabs(mileage: list[tuple]) -> dict[str, list]:
+    return {
+        "Gastos Vehículos": [
+            ["Fecha Pago", "Placa", "Tipo", "Descripción", "Proveedor", "Valor", "Estado", "Factura"],
+            ["2026-10-05", "DEMO-01", "Seguro", "SOAT", "Seguros Demo", "$980,000", "Pagado", "F-101"],
+            ["2026-11-12", "DEMO-02", "Mantenimiento", "Cambio de aceite", "Taller Demo", "$320,000", "Pagado", "F-118"],
+            ["2026-12-03", "DEMO-01", "Repuestos", "Filtros", "Repuestos Demo", "$145,000", "Pagado", "F-130"],
+            ["2026-12-09", "DEMO-03", "GPS", "Mensualidad", "GPS Demo", "$45,000", "Pagado", ""],
+            ["2026-12-18", "DEMO-04", "Mantenimiento", "Frenos", "Taller Demo", "$410,000", "Pagado", "F-142"],
+            ["2026-12-28", "DEMO-02", "Lavado", "Lavado general", "Lavadero Demo", "$60,000", "Pendiente", ""],
+        ],
+        "Control Combustible": [
+            ["Fecha", "Placa", "Galones", "Precio / Galón", "Valor Tanqueado", "Tanque Lleno"],
+            *make_fills(mileage),
+        ],
+        "Créditos": [
+            ["N° Crédito", "Fecha", "Entidad", "Concepto", "Placa", "Valor Financiado",
+             "N° Cuotas", "Valor Cuota", "Primer Vencimiento"],
+            ["CR-01", "2026-10-05", "Financiera Demo", "SOAT a cuotas", "DEMO-01", "$980,000", "4", "$265,000", "2026-11-05"],
+            ["CR-02", "2026-12-10", "Financiera Demo", "Llantas", "DEMO-03", "$1,600,000", "6", "$295,000", "2027-01-10"],
+        ],
+        "Pagos Créditos": [
+            ["Fecha Pago", "N° Crédito", "Valor Pagado"],
+            ["2026-11-05", "CR-01", "$265,000"],
+            ["2026-12-04", "CR-01", "$265,000"],
+        ],
+        "Vehículos": [
+            ["Placa", "Vencimiento SOAT", "Vencimiento Tecnicomecánica", "Estado"],
+            ["DEMO-01", "2027-10-05", "2027-08-20", "Activo"],
+            ["DEMO-02", "2027-01-15", "2027-06-11", "Activo"],
+            ["DEMO-03", "2027-09-30", "2026-12-20", "Activo"],
+            ["DEMO-04", "2027-11-02", "2027-10-14", "Activo"],
+        ],
+        "Conductores": [
+            ["Nombre Conductor", "Vencimiento ARL"],
+            *([name, f"2027-{month:02}-28"] for (name, _), month in zip(DRIVERS, (1, 5, 7, 9))),
+        ],
+        "Familia y Personal": [
+            ["Fecha", "Grupo", "Persona", "Concepto", "Valor"],
+            ["2026-12-05", "Familia", "Persona A", "Aporte mensual", "$300,000"],
+            ["2026-12-20", "Personal", "Persona B", "Mercado", "$120,000"],
+        ],
+    }
+
+
+INVOICE = """<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+  xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+  xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:ID>EDS-1001</cbc:ID>
+  <cbc:UUID>factura-ficticia-0001</cbc:UUID>
+  <cbc:IssueDate>2026-12-28</cbc:IssueDate>
+  <cbc:Note>Placa: DEMO-01</cbc:Note>
+  <cac:AccountingSupplierParty><cac:Party><cac:PartyTaxScheme>
+    <cbc:RegistrationName>Estación Demo</cbc:RegistrationName>
+  </cac:PartyTaxScheme></cac:Party></cac:AccountingSupplierParty>
+  <cac:LegalMonetaryTotal><cbc:PayableAmount currencyID="COP">110500.00</cbc:PayableAmount></cac:LegalMonetaryTotal>
+  <cac:InvoiceLine>
+    <cbc:InvoicedQuantity unitCode="GLL">10.000</cbc:InvoicedQuantity>
+    <cac:Item><cbc:Description>Diésel corriente</cbc:Description></cac:Item>
+  </cac:InvoiceLine>
+</Invoice>
+"""
+
+
 def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     trips = make_trips()
@@ -114,6 +210,12 @@ def main() -> None:
             for i in range(1, EMPTY_TEMPLATES + 1)
         ),
     ])
+
+    mileage = make_mileage(trips)
+    write("mileage.csv", [("day", "plate", "meters"), *mileage])
+    tabs = json.dumps(make_tabs(mileage), ensure_ascii=False, indent=1, default=str)
+    (OUTPUT / "tabs.json").write_text(tabs + "\n", encoding="utf-8", newline="\n")
+    (OUTPUT / "factura-ejemplo.xml").write_text(INVOICE, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
