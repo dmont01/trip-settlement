@@ -229,9 +229,13 @@ async function loadSource() {
   const { demo, gps, personal, gmail, invoice_sheet: sheet } = await getJson("/api/source");
   $("source").textContent = demo ? "Datos ficticios de demostración" : "Datos reales · uso interno";
   $("gps").hidden = !gps;
-  $("gmail").hidden = gmail === "off";
-  $("gmail-connect").textContent = gmail === "on" ? "Cambiar cuenta" : "Conectar Gmail";
-  $("gmail-scan").disabled = gmail !== "on";
+  $("gmail").hidden = gmail.every((state) => state === "off");
+  gmail.forEach((state, i) => {
+    const button = $(`gmail-connect-${i + 1}`);
+    button.hidden = state === "off";
+    button.textContent = state === "on" ? `Gmail ${i + 1}: conectado` : `Conectar Gmail ${i + 1}`;
+  });
+  $("gmail-scan").disabled = !gmail.includes("on");
   $("invoice-sheet").hidden = !sheet;
   document.querySelector('#nav a[href="#personal"]').hidden = !personal;
 }

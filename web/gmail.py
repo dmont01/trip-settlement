@@ -26,6 +26,7 @@ READ_ONLY = ["https://www.googleapis.com/auth/gmail.readonly"]
 MESSAGES = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
 CLIENT = "gmail_client.json"  # downloaded from Google: says which app is asking
 TOKEN = "gmail_token.json"  # the permission the user gave; works like a password
+ACCOUNTS = (1, 2)  # the second one uses gmail_client_2.json and gmail_token_2.json
 MAX_FILE = 10_000_000  # bytes
 LOGIN_SECONDS = 180
 # Google allows about 75 messages with an invoice per minute. Past that it refuses, and
@@ -44,33 +45,39 @@ class MailFile:
     content: bytes
 
 
-def state(folder: Path) -> str:
+def account_file(name: str, account: int) -> str:
+    return name if account == 1 else name.replace(".json", f"_{account}.json")
+
+
+def state(folder: Path, account: int = 1) -> str:
     """"off" until the user sets it up, then "ready" to log in, then "on"."""
-    if not (folder / CLIENT).exists():
+    if not (folder / account_file(CLIENT, account)).exists():
         return "off"
-    return "on" if (folder / TOKEN).exists() else "ready"
+    return "on" if (folder / account_file(TOKEN, account)).exists() else "ready"
 
 
-def connect(folder: Path, flow_from=InstalledAppFlow.from_client_secrets_file) -> None:
+def connect(folder: Path, account: int = 1, flow_from=InstalledAppFlow.from_client_secrets_file) -> None:
     """Open Google's own page so the user gives permission. The app never sees the password."""
+    client, token = account_file(CLIENT, account), account_file(TOKEN, account)
     try:
-        flow = flow_from(folder / CLIENT, READ_ONLY)
+        flow = flow_from(folder / client, READ_ONLY)
     except (OSError, ValueError):
-        raise GmailError(f"Falta {CLIENT} o no es válido. Mira docs/gmail.md") from None
+        raise GmailError(f"Falta {client} o no es válido. Mira docs/gmail.md") from None
     try:
         credentials = flow.run_local_server(
             port=0, timeout_seconds=LOGIN_SECONDS, authorization_prompt_message="",
             success_message="Listo. Ya puedes cerrar esta ventana y volver a la app.")
     except Exception:  # Cancelled, too slow or refused; the details can hold secrets.
         raise GmailError("No se completó el permiso de Gmail. Inténtalo de nuevo.") from None
-    temporary = folder / (TOKEN + ".tmp")
+    temporary = folder / (token + ".tmp")
     temporary.write_text(credentials.to_json(), encoding="utf-8")
-    temporary.replace(folder / TOKEN)
+    temporary.replace(folder / token)
 
 
-def open_session(folder: Path) -> AuthorizedSession:
+def open_session(folder: Path, account: int = 1) -> AuthorizedSession:
     try:
-        return AuthorizedSession(Credentials.from_authorized_user_file(folder / TOKEN, READ_ONLY))
+        token = folder / account_file(TOKEN, account)
+        return AuthorizedSession(Credentials.from_authorized_user_file(token, READ_ONLY))
     except (OSError, ValueError, GoogleAuthError):
         raise GmailError("Gmail no está conectado. Pulsa «Conectar Gmail».") from None
 

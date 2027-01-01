@@ -16,6 +16,7 @@ def restore_data():
     """Updating replaces the data in memory, so put it back after each test."""
     names = ("periods", "records", "mileage", "invoices")
     before = {name: getattr(web_app, name) for name in names}
+    web_app.invoices = []
     yield
     for name, value in before.items():
         setattr(web_app, name, value)
@@ -270,7 +271,7 @@ def scan_with(monkeypatch, tmp_path, files):
 
     monkeypatch.setattr(web_app, "source", replace(web_app.source, demo=False, folder=tmp_path))
     monkeypatch.setattr(web_app, "_today", lambda: date(2027, 1, 1))
-    monkeypatch.setattr(web_app.gmail, "open_session", lambda folder: NoSession())
+    monkeypatch.setattr(web_app.gmail, "open_session", lambda folder, account: NoSession())
     monkeypatch.setattr(web_app.gmail, "find_files", find_files)
     return asked
 
@@ -319,18 +320,51 @@ def test_a_date_is_needed_for_one_day(monkeypatch, tmp_path):
 
 
 def test_the_demo_never_uses_gmail_or_writes_a_sheet():
-    assert client.get("/api/source").json()["gmail"] == "off"
+    assert client.get("/api/source").json()["gmail"] == []
     for path in ("gmail/connect", "gmail/invoices?when=today", "invoices/sheet"):
         assert client.post(f"/api/{path}").status_code == 409
 
 
 def test_the_sheet_button_sends_every_invoice(monkeypatch):
     sent = []
-    monkeypatch.setattr(web_app, "source", replace(web_app.source, save_to_sheet=lambda i: sent.append(i) or 3))
-    assert client.post("/api/invoices/sheet").json() == {"added": 3}
+    monkeypatch.setattr(web_app, "source", replace(web_app.source, save_to_sheet=lambda i: sent.append(i) or {"invoices": 3, "tolls": 1}))
+    assert client.post("/api/invoices/sheet").json() == {"invoices": 3, "tolls": 1}
     assert sent == [web_app.invoices]
 
 
 def test_another_website_cannot_press_the_buttons():
     assert client.post("/api/update", headers={"sec-fetch-site": "cross-site"}).status_code == 403
     assert client.post("/api/update", headers={"sec-fetch-site": "same-origin"}).status_code == 200
+
+
+def test_tolls_are_compared_without_changing_the_trips():
+    before = last("summary", "month").json()
+    web_app.invoices = web_app.load_invoices(web_app.source.folder)
+    assert last("summary", "month").json() == before
+    body = last("tolls", "month").json()
+    billed = {row["plate"]: row for row in body["vehicles"]}
+    assert billed["DEMO-01"]["difference"] < 0 < billed["DEMO-01"]["passes"]
+    assert (billed["DEMO-09"]["noted"], billed["DEMO-09"]["passes"]) == (0, 2)
+    assert billed["DEMO-03"]["difference"] is None
+    for name in ("noted", "passes", "billed"):
+        assert sum(row[name] for row in body["vehicles"]) == sum(row[name] for row in body["days"])
+
+
+def test_every_connected_account_is_searched(monkeypatch, tmp_path):
+    scan_with(monkeypatch, tmp_path, [])
+    opened = []
+    monkeypatch.setattr(web_app.gmail, "open_session", lambda folder, account: opened.append(account) or NoSession())
+    for name in ("gmail_client.json", "gmail_token.json", "gmail_client_2.json", "gmail_token_2.json"):
+        (tmp_path / name).write_text("{}")
+    assert client.get("/api/source").json()["gmail"] == ["on", "on"]
+    client.post("/api/gmail/invoices?when=today")
+    assert opened == [1, 2]
+
+
+def test_invoices_of_a_vehicle_without_trips_get_its_plate(monkeypatch):
+    content = (web_app.source.folder / "factura-ejemplo.xml").read_bytes().replace(b"DEMO-01", b"DEMO-09")
+    send_invoice(content)
+    assert web_app.invoices[0].plate == ""
+    monkeypatch.setattr(web_app, "source", replace(web_app.source, other_plates=("DEMO-09",)))
+    send_invoice(content)
+    assert [i.plate for i in web_app.invoices] == ["DEMO-09"]

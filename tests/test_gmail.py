@@ -151,14 +151,21 @@ def test_connecting_keeps_the_permission(tmp_path):
     assert gmail.state(tmp_path) == "off"
     (tmp_path / gmail.CLIENT).write_text("{}")
     assert gmail.state(tmp_path) == "ready"
-    gmail.connect(tmp_path, FakeFlow())
+    gmail.connect(tmp_path, 1, FakeFlow())
     assert gmail.state(tmp_path) == "on"
+
+
+def test_each_account_has_its_own_permission(tmp_path):
+    for account in gmail.ACCOUNTS:
+        (tmp_path / gmail.account_file(gmail.CLIENT, account)).write_text("{}")
+    gmail.connect(tmp_path, 2, FakeFlow())
+    assert [gmail.state(tmp_path, n) for n in gmail.ACCOUNTS] == ["ready", "on"]
 
 
 def test_a_cancelled_login_keeps_the_previous_permission(tmp_path):
     (tmp_path / gmail.TOKEN).write_text("old")
     with pytest.raises(gmail.GmailError) as error:
-        gmail.connect(tmp_path, FakeFlow(ValueError("secret")))
+        gmail.connect(tmp_path, 1, FakeFlow(ValueError("secret")))
     assert "secret" not in str(error.value)
     assert (tmp_path / gmail.TOKEN).read_text() == "old"
 

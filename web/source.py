@@ -40,8 +40,9 @@ class Source:
     lunch_per_day: int
     read_rows: Callable[[], list[list[str]]]  # the trips
     read_tabs: Callable[[], dict[str, list[list[str]]]]  # every other tab that exists
-    # Saves invoices in a sheet and returns how many were new. None: not set up.
-    save_to_sheet: Callable[[list[Invoice]], int] | None = None
+    # Saves invoices in a sheet and returns how many rows were new. None: not set up.
+    save_to_sheet: Callable[[list[Invoice]], dict[str, int]] | None = None
+    other_plates: tuple[str, ...] = ()  # vehicles without trips whose invoices matter
 
 
 def google_request(
@@ -96,8 +97,11 @@ def _private_source(folder: Path) -> Source:
         sheet_name = settings["sheet_name"]
         lunch = settings["lunch_per_day"]
         invoices_id = settings.get("invoices_spreadsheet_id")
+        other_plates = settings.get("other_plates", [])
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise SourceError(f"Falta {path} o no es válido. Mira docs/google-sheets.md") from error
+    if not isinstance(other_plates, list) or not all(isinstance(p, str) for p in other_plates):
+        raise SourceError("«other_plates» debe ser una lista de placas entre comillas")
     if type(lunch) is not int or lunch < 0:
         raise SourceError("«lunch_per_day» debe ser un número entero de pesos")
 
@@ -112,15 +116,16 @@ def _private_source(folder: Path) -> Source:
         with AuthorizedSession(credentials) as session:
             return read(session, sheet, *values)
 
-    def save_to_sheet(invoices: list[Invoice]) -> int:
-        from web.invoice_sheet import WRITE, add_missing  # it uses this module
-        return google(add_missing, invoices, sheet=invoices_id, scopes=WRITE)
+    def save_to_sheet(invoices: list[Invoice]) -> dict[str, int]:
+        from web.invoice_sheet import WRITE, save  # it uses this module
+        return google(save, invoices, sheet=invoices_id, scopes=WRITE)
 
     return Source(
         demo=False, folder=folder, lunch_per_day=lunch,
         read_rows=lambda: google(google_rows, sheet_name),
         read_tabs=lambda: google(google_tabs),
         save_to_sheet=save_to_sheet if invoices_id else None,
+        other_plates=tuple(other_plates),
     )
 
 

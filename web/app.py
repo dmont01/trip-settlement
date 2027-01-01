@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from settlement.credits import credit_statuses
 from settlement.expenses import Expense, expense_total, expenses_between, totals_by_kind
 from settlement.fleet import vehicle_results
-from settlement.invoices import Invoice, InvoiceError, fills_with_invoices, read_invoice
+from settlement.invoices import Invoice, InvoiceError, billed_by_vehicle, fills_with_invoices, read_invoice
 from settlement.periods import month_period, settlement_period
 from settlement.rates import DriverRate, merge_rates
 from settlement.records import Records, read_records
@@ -33,6 +33,7 @@ from settlement.summary import (
     totals,
 )
 from settlement.table import SheetError
+from settlement.tolls import compare_tolls, read_tolls
 from settlement.trips import Trip, load_rates, load_trips, save_trips
 from web import gmail, gps
 from web.source import Source, SourceError, load_source, saved_tabs
@@ -122,7 +123,7 @@ def data_source() -> dict:
         "demo": source.demo,
         "gps": not source.demo and (source.folder / "gps.json").exists(),
         "personal": bool(records.movements),
-        "gmail": "off" if source.demo else gmail.state(source.folder),
+        "gmail": [] if source.demo else [gmail.state(source.folder, n) for n in gmail.ACCOUNTS],
         "invoice_sheet": source.save_to_sheet is not None,
     }
 
@@ -230,11 +231,22 @@ def period_vehicles(start: date, by: Grouping = "fortnight") -> dict:
     fills = fills_with_invoices(records.fills, invoices)
     return {
         "vehicles": vehicle_results(items, spent, fills, mileage, start, _period(by)(start)[1]),
+        "billed": billed_by_vehicle(invoices, start, _period(by)(start)[1]),
         "expenses": [asdict(expense) for expense in spent],
         "kinds": totals_by_kind(spent),
         "documents": _documents(records.vehicle_documents),
         "doubtful_fills": [asdict(fill) for fill in records.fills if fill.doubtful],
         "mileage_until": max((item.day for item in mileage), default=None),
+    }
+
+
+@app.get("/api/periods/{start}/tolls")
+def period_tolls(start: date, by: Grouping = "fortnight") -> dict:
+    """Tolls written on the trips next to those billed. Only a comparison."""
+    tolls, unread = read_tolls(invoices)
+    return {
+        **compare_tolls(_trips_in(start, by), tolls, start, _period(by)(start)[1]),
+        "unread": [f"{i.number} ({i.issued_on})" for i in unread],
     }
 
 
@@ -276,7 +288,7 @@ def list_invoices() -> list[dict]:
 
 
 def _plates() -> set[str]:
-    return {item.trip.plate for item in _all_trips()}
+    return {item.trip.plate for item in _all_trips()} | set(source.other_plates)
 
 
 def _keep(new: list[Invoice]) -> int:
@@ -311,12 +323,12 @@ async def add_invoice(request: Request) -> dict:
 
 
 @app.post("/api/gmail/connect")
-def connect_gmail() -> dict:
+def connect_gmail(account: Literal[1, 2] = 1) -> dict:
     """Open Google's page in the browser and wait for the user's permission."""
     if source.demo:
         raise HTTPException(status_code=409, detail=["Gmail solo se conecta con tus datos reales"])
     try:
-        gmail.connect(source.folder)
+        gmail.connect(source.folder, account)
     except gmail.GmailError as error:
         raise HTTPException(status_code=502, detail=[str(error)]) from error
     return {"connected": True}
@@ -341,12 +353,14 @@ def scan_gmail(when: Literal["today", "yesterday", "day", "month"], day: date | 
     start, end = _mail_days(when, day)
     plates, found, skipped = _plates(), [], []
     try:
-        with gmail.open_session(source.folder) as session:
-            for file in gmail.find_files(session, start, end):
-                try:
-                    found.append(read_invoice(file.content, plates))
-                except InvoiceError as error:
-                    skipped.append(f"{file.name}: {error}")
+        accounts = [n for n in gmail.ACCOUNTS if gmail.state(source.folder, n) == "on"]
+        for account in accounts or [1]:
+            with gmail.open_session(source.folder, account) as session:
+                for file in gmail.find_files(session, start, end):
+                    try:
+                        found.append(read_invoice(file.content, plates))
+                    except InvoiceError as error:
+                        skipped.append(f"{file.name}: {error}")
     except gmail.GmailError as error:
         # What was read is good: keep it, and searching again completes the rest.
         kept = f"Facturas nuevas antes del problema: {_keep(found)}."
@@ -360,7 +374,7 @@ def save_invoices_to_sheet() -> dict:
     if source.save_to_sheet is None:
         raise HTTPException(status_code=409, detail=["Falta «invoices_spreadsheet_id» en settings.json"])
     try:
-        return {"added": source.save_to_sheet(invoices)}
+        return source.save_to_sheet(invoices)
     except SourceError as error:
         raise HTTPException(status_code=502, detail=[str(error)]) from error
 

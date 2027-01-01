@@ -11,6 +11,7 @@ from settlement.trips import Trip
 ID = "N° Viaje"
 DAY = "Fecha"
 PAY_DAY = "Fecha Pago"  # optional: only when a late trip is paid in another fortnight
+TOLL_COUNT = "Cant. Peajes"  # optional: only used to compare with the invoices
 TEXTS = {
     "plate": "Placa",
     "driver_name": "Conductor",
@@ -42,6 +43,7 @@ def _trip(cells: dict[str, str]) -> Trip:
         trip_date=trip_date,
         driver_id=cells["Conductor"],  # the sheet has no separate driver id
         pay_date=pay_date,
+        toll_count=int(cells[TOLL_COUNT]) if cells[TOLL_COUNT].isdecimal() else None,
         **{field: cells[column] for field, column in TEXTS.items()},
         **{field: money(cells, column) for field, column in AMOUNTS.items()},
     )
@@ -51,7 +53,7 @@ def read_sheet(rows: Iterable[list]) -> list[Trip]:
     """Read every trip, or raise SheetError without returning a partial result."""
     trips: dict[str, Trip] = {}
     problems = []
-    for number, cells in read_table(rows, COLUMNS, USED, optional=[PAY_DAY]):
+    for number, cells in read_table(rows, COLUMNS, USED, optional=[PAY_DAY, TOLL_COUNT]):
         try:
             trip = _trip(cells)
             if trip.trip_id in trips:

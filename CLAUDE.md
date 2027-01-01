@@ -34,6 +34,8 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
   dato del GPS no es cero: el consumo queda sin calcular.
 - `settlement/invoices.py`: lee facturas electrónicas (.zip o .xml). No son gastos
   por sí solas; las de combustible cuentan como tanqueo si no estaban anotadas.
+- `settlement/tolls.py`: compara los peajes anotados con los facturados. Solo informa:
+  nunca cambia los viajes ni la utilidad.
 - Viaje pagado tarde (`Fecha Pago`): solo el pago cambia de quincena; el ingreso y la
   utilidad siguen en la fecha del viaje.
 - `web/app.py`: rutas `/api/periods...`, por quincena o por mes
@@ -44,8 +46,8 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
   órdenes a los camiones: aquí solo se permite entrar y leer kilómetros.
 - `web/gmail.py`: trae facturas del correo, solo lectura y solo con su botón. Pasos en
   `docs/gmail.md`.
-- `web/invoice_sheet.py`: único lugar que escribe en Google Sheets. Solo añade filas a la
-  pestaña `Facturas` de un archivo aparte; nunca cambia ni borra.
+- `web/invoice_sheet.py`: único lugar que escribe en Google Sheets. Solo añade filas a las
+  pestañas `Facturas` y `Peajes` de un archivo aparte; nunca cambia ni borra.
 - `web/storage.py`: lo que se guarda en `data/private/`. La demo nunca se escribe.
 - `web/static/`: `app.js` (períodos y resumen) y `sections.js` (las demás secciones).
   La pantalla no calcula: pide los totales al servidor.

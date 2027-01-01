@@ -5,8 +5,11 @@ import pytest
 import requests
 
 from settlement.invoices import Invoice
-from web.invoice_sheet import COLUMNS, add_missing
+from web.invoice_sheet import INVOICES, TOLLS, save
 from web.source import SourceError, load_source
+
+
+COLUMNS = INVOICES[1]
 
 
 def invoice(key, day=28, **changes):
@@ -16,8 +19,8 @@ def invoice(key, day=28, **changes):
 
 
 class FakeSheet:
-    def __init__(self, rows, status=200):
-        self.rows, self.status, self.sent = rows, status, []
+    def __init__(self, rows, status=200, tolls=(TOLLS[1],)):
+        self.rows, self.status, self.tolls, self.sent = rows, status, list(tolls), []
 
     def _answer(self, body):
         response = requests.Response()
@@ -26,7 +29,8 @@ class FakeSheet:
         return response
 
     def get(self, url, timeout):
-        return self._answer({"values": self.rows} if self.rows else {})
+        rows = self.tolls if "Peajes" in url else self.rows
+        return self._answer({"values": rows} if rows else {})
 
     def post(self, url, json, timeout):
         self.sent.append((url, json["values"]))
@@ -35,7 +39,8 @@ class FakeSheet:
 
 def test_only_missing_invoices_are_added_at_the_end():
     sheet = FakeSheet([COLUMNS, ["", "", "", "", "", "", "", "k1"]])
-    assert add_missing(sheet, "abc", [invoice("k1"), invoice("k3", 30), invoice("k2", 29, gallons=0)]) == 2
+    new = [invoice("k1"), invoice("k3", 30), invoice("k2", 29, gallons=0)]
+    assert save(sheet, "abc", new) == {"invoices": 2, "tolls": 0}
     [(url, rows)] = sheet.sent
     assert ":append?valueInputOption=RAW" in url
     assert rows == [
@@ -46,26 +51,35 @@ def test_only_missing_invoices_are_added_at_the_end():
 
 def test_an_empty_tab_gets_its_titles():
     sheet = FakeSheet([])
-    add_missing(sheet, "abc", [invoice("k1")])
+    save(sheet, "abc", [invoice("k1")])
     assert sheet.sent[0][1][0] == COLUMNS
 
 
 def test_nothing_is_sent_when_nothing_is_missing():
     sheet = FakeSheet([COLUMNS, [""] * 7 + ["k1"]])
-    assert add_missing(sheet, "abc", [invoice("k1")]) == 0
+    assert save(sheet, "abc", [invoice("k1")]) == {"invoices": 0, "tolls": 0}
     assert sheet.sent == []
+
+
+def test_tolls_are_also_saved_in_their_own_tab():
+    concept = "SERVICIO PEAJE NORTE de el dia 27 de diciembre placa: DEMO-01 CATEGORIA B2"
+    sheet = FakeSheet([COLUMNS, [""] * 7 + ["k1"]])
+    assert save(sheet, "abc", [invoice("k1", concept=concept, total=16_100)]) == {"invoices": 0, "tolls": 1}
+    [(url, rows)] = sheet.sent
+    assert "Peajes" in url
+    assert rows == [[46383, "DEMO-01", "NORTE", "B2", 16_100, "F1", "k1"]]
 
 
 def test_a_tab_with_other_data_is_never_written():
     sheet = FakeSheet([["Otra", "cosa"]])
     with pytest.raises(SourceError, match="títulos"):
-        add_missing(sheet, "abc", [invoice("k1")])
+        save(sheet, "abc", [invoice("k1")])
     assert sheet.sent == []
 
 
 def test_missing_permission_asks_for_editor():
     with pytest.raises(SourceError, match="Editor"):
-        add_missing(FakeSheet([], 403), "abc", [invoice("k1")])
+        save(FakeSheet([], 403), "abc", [invoice("k1")])
 
 
 @pytest.mark.parametrize("extra, ready", [({}, False), ({"invoices_spreadsheet_id": "xyz"}, True)])

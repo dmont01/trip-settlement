@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from settlement.fuel import Fill
-from settlement.invoices import InvoiceError, fills_with_invoices, read_invoice
+from settlement.invoices import Invoice, InvoiceError, billed_by_vehicle, fills_with_invoices, read_invoice
 
 XML = (Path(__file__).parent.parent / "data/demo/factura-ejemplo.xml").read_text(encoding="utf-8")
 PLATES = ["DEMO-01", "DEMO-02"]
@@ -81,3 +81,15 @@ def test_a_fuel_invoice_already_written_by_hand_is_not_counted_twice():
     by_hand = Fill(date(2026, 12, 28), "DEMO-01", 10_000, 11_050, 110_500, True)
     assert fills_with_invoices([by_hand], [invoice]) == [by_hand]
     assert len(fills_with_invoices([], [invoice])) == 1
+
+
+def test_the_total_of_each_vehicle_is_split_by_kind():
+    def bill(concept, total, gallons=0, plate="A", day=5):
+        return Invoice(concept, "1", date(2026, 12, day), "S", total, concept, plate, gallons)
+
+    rows = billed_by_vehicle([
+        bill("CORRIENTE", 100, 1_000), bill("SERVICIO PEAJE X", 20), bill("ACEITE", 7), bill("SIN PLACA", 9, plate=""),
+        bill("VIEJA", 50, day=1), bill("FRENOS", 500, plate="B"),
+    ], date(2026, 12, 2), date(2026, 12, 31))
+    assert [row["plate"] for row in rows] == ["B", "A"]
+    assert rows[1] == {"plate": "A", "invoices": 3, "fuel": 100, "tolls": 20, "other": 7, "total": 127}

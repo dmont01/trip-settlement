@@ -3,7 +3,7 @@
 // Every section asks the server for its figures: nothing is calculated here.
 
 const SECTIONS = {
-  resumen: loadAlerts, viajes: loadTrips, vehiculos: loadVehicles, conductores: loadDrivers,
+  resumen: loadAlerts, viajes: loadTrips, vehiculos: loadVehicles, peajes: loadTolls, conductores: loadDrivers,
   clientes: null, creditos: loadCredits, facturas: loadInvoices, personal: loadPersonal,
 };
 const DOCUMENT_STATES = { expired: "Vencido", soon: "Vence pronto", ok: "Al día", unknown: "Sin fecha válida" };
@@ -114,6 +114,9 @@ async function loadVehicles() {
     ["Vehículo", ">Viajes", ">Ingreso", ">Utilidad de viajes", ">Gastos", ">Queda", ">Km"],
     data.vehicles.map((v) => [v.plate, num(v.trips), pesos(v.gross), pesos(v.net), pesos(v.expenses),
       pesos(v.after_expenses), num(v.km === null ? "Sin dato" : v.km.toLocaleString("es-CO"))]));
+  table("billed-table", ["Vehículo", ">Facturas", ">Combustible", ">Peajes", ">Otros", ">Total"],
+    data.billed.map((b) => [b.plate, num(b.invoices), pesos(b.fuel), pesos(b.tolls), pesos(b.other), pesos(b.total)]),
+    { empty: "Sin facturas con placa en este período" });
   table("consumption", ["Vehículo", "Entre", ">Km", ">Galones", ">Km por galón", "Calidad"],
     data.vehicles.filter((v) => v.consumption).map(({ plate, consumption: c }) => [
       plate, `${c.start} y ${c.end}`, num(c.missing_days ? "—" : c.km.toLocaleString("es-CO")), num(c.gallons.toLocaleString("es-CO")),
@@ -132,6 +135,28 @@ async function loadVehicles() {
       e.pending ? warn("Pendiente, sin restar") : "Pagado", pesos(e.amount)]),
     { empty: "Sin gastos en este período" });
   $("mileage-status").textContent = data.mileage_until ? `Hay datos hasta el ${data.mileage_until}` : "Todavía no hay kilómetros";
+}
+
+const TOLL_STATES = {
+  compared: "Comparado", no_trip: "Sin peajes anotados", no_invoices: "Sin facturas",
+  fewer: "Faltan facturas", more: "Más pasos que los anotados",
+};
+
+async function loadTolls() {
+  const data = await periodJson("tolls");
+  if (!data) return;
+  const difference = (value) => num(value === null ? "—" : `${value > 0 ? "+" : ""}${money.format(value)}`);
+  table("toll-vehicles",
+    ["Vehículo", ">Anotado", ">Facturado", ">Pasos", ">Días comparados", ">Diferencia", ">Días por revisar"],
+    data.vehicles.map((v) => [v.plate, pesos(v.noted), pesos(v.billed), num(v.passes), num(v.days),
+      difference(v.difference), num(v.review_days)]),
+    { empty: "Sin peajes en este período" });
+  table("toll-days", ["Fecha", "Vehículo", ">Anotado", ">Pasos anotados", ">Facturado", ">Pasos facturados", ">Diferencia", "Estado"],
+    data.days.map((d) => [d.day, d.plate, pesos(d.noted), num(d.noted_passes ?? "—"),
+      pesos(d.billed), num(d.passes), difference(d.difference), TOLL_STATES[d.state]]),
+    { empty: "Sin peajes en este período" });
+  $("toll-unread").hidden = !data.unread.length;
+  $("toll-unread").textContent = `Facturas de peaje que no se entendieron: ${data.unread.join(", ")}`;
 }
 
 async function loadDrivers() {
@@ -272,8 +297,11 @@ function startSections() {
   $("mileage").addEventListener("click", updateMileage);
   $("gmail-when").addEventListener("change", chooseMailDays);
   $("gmail-scan").addEventListener("click", () => scanGmail().catch(showError));
-  $("gmail-connect").addEventListener("click", () => invoiceAction($("gmail-connect"), "/api/gmail/connect",
-    "Da el permiso en la ventana de Google que se abrió. Tienes 3 minutos.", () => "Gmail conectado").catch(showError));
+  for (const account of [1, 2]) {
+    const button = $(`gmail-connect-${account}`);
+    button.addEventListener("click", () => invoiceAction(button, `/api/gmail/connect?account=${account}`,
+      "Da el permiso en la ventana de Google que se abrió. Tienes 3 minutos.", () => "Gmail conectado").catch(showError));
+  }
   $("invoice-sheet").addEventListener("click", () => invoiceAction($("invoice-sheet"), "/api/invoices/sheet",
-    "Guardando en Google Sheets…", (r) => `Facturas añadidas a la hoja: ${r.added}`).catch(showError));
+    "Guardando en Google Sheets…", (r) => `Añadidas a la hoja: ${r.invoices} facturas y ${r.tolls} peajes`).catch(showError));
 }
