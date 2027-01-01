@@ -1,5 +1,6 @@
 import shutil
 from dataclasses import replace
+from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
@@ -250,3 +251,71 @@ def test_other_sections_answer(path):
 
 def test_credits_are_listed():
     assert all(credit["balance"] >= 0 for credit in client.get("/api/credits").json())
+
+
+class NoSession:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *error):
+        pass
+
+
+def scan_with(monkeypatch, tmp_path, files):
+    asked = []
+
+    def find_files(session, start, end):
+        asked.append((str(start), str(end)))
+        yield from files
+
+    monkeypatch.setattr(web_app, "source", replace(web_app.source, demo=False, folder=tmp_path))
+    monkeypatch.setattr(web_app, "_today", lambda: date(2027, 1, 1))
+    monkeypatch.setattr(web_app.gmail, "open_session", lambda folder: NoSession())
+    monkeypatch.setattr(web_app.gmail, "find_files", find_files)
+    return asked
+
+
+@pytest.mark.parametrize("query, days", [
+    ("when=today", ("2027-01-01", "2027-01-01")),
+    ("when=yesterday", ("2026-12-31", "2026-12-31")),
+    ("when=day&day=2026-12-05", ("2026-12-05", "2026-12-05")),
+    ("when=month&day=2026-11-01", ("2026-11-01", "2026-11-30")),
+])
+def test_mail_is_searched_on_the_chosen_days(monkeypatch, tmp_path, query, days):
+    asked = scan_with(monkeypatch, tmp_path, [])
+    assert client.post(f"/api/gmail/invoices?{query}").status_code == 200
+    assert asked == [days]
+
+
+def test_mail_invoices_are_added_once_and_the_rest_is_reported(monkeypatch, tmp_path):
+    content = (web_app.source.folder / "factura-ejemplo.xml").read_bytes()
+    file = web_app.gmail.MailFile
+    scan_with(monkeypatch, tmp_path, [file("a.xml", content), file("a2.xml", content), file("fotos.zip", b"PK")])
+    body = client.post("/api/gmail/invoices?when=today").json()
+    assert (body["found"], body["added"], len(body["skipped"])) == (2, 1, 1)
+    assert "fotos.zip" in body["skipped"][0]
+    assert client.post("/api/gmail/invoices?when=today").json()["added"] == 0
+    assert len(client.get("/api/invoices").json()) == 1
+
+
+def test_a_date_is_needed_for_one_day(monkeypatch, tmp_path):
+    scan_with(monkeypatch, tmp_path, [])
+    assert client.post("/api/gmail/invoices?when=day").status_code == 422
+
+
+def test_the_demo_never_uses_gmail_or_writes_a_sheet():
+    assert client.get("/api/source").json()["gmail"] == "off"
+    for path in ("gmail/connect", "gmail/invoices?when=today", "invoices/sheet"):
+        assert client.post(f"/api/{path}").status_code == 409
+
+
+def test_the_sheet_button_sends_every_invoice(monkeypatch):
+    sent = []
+    monkeypatch.setattr(web_app, "source", replace(web_app.source, save_to_sheet=lambda i: sent.append(i) or 3))
+    assert client.post("/api/invoices/sheet").json() == {"added": 3}
+    assert sent == [web_app.invoices]
+
+
+def test_another_website_cannot_press_the_buttons():
+    assert client.post("/api/update", headers={"sec-fetch-site": "cross-site"}).status_code == 403
+    assert client.post("/api/update", headers={"sec-fetch-site": "same-origin"}).status_code == 200

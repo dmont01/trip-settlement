@@ -1,0 +1,135 @@
+import base64
+import json
+from datetime import date, datetime
+
+import pytest
+import requests
+from google.auth.exceptions import RefreshError
+
+from web import gmail
+
+DAY = date(2026, 12, 31)
+
+
+def at(day, hour):
+    return str(int(datetime(2026, 12, day, hour, tzinfo=gmail.COLOMBIA).timestamp() * 1000))
+
+
+def encoded(content):
+    return base64.urlsafe_b64encode(content).decode().rstrip("=")
+
+
+def attachment(name, **body):
+    return {"filename": name, "body": {"size": 10, **body}}
+
+
+class FakeMail:
+    """Answers like Gmail: a list, then each message, then its attachments."""
+
+    def __init__(self, messages, status=200, error=None):
+        self.messages, self.status, self.error, self.calls = messages, status, error, []
+
+    def get(self, url, params, timeout):
+        self.calls.append((url, params))
+        if self.error:
+            raise self.error
+        rest = url.removeprefix(gmail.MESSAGES).strip("/").split("/")
+        if rest == [""]:
+            names = list(self.messages)
+            page = int(params.get("pageToken", 0))
+            body = {"messages": [{"id": names[page]}]} if names else {}
+            if page + 1 < len(names):
+                body["nextPageToken"] = str(page + 1)
+        elif len(rest) == 1:
+            body = self.messages[rest[0]]
+        else:
+            body = {"data": encoded(b"big " + rest[2].encode())}
+        response = requests.Response()
+        response.status_code = self.status
+        response._content = json.dumps(body).encode()
+        return response
+
+
+def message(when, *parts):
+    return {"internalDate": when, "payload": {"filename": "", "parts": [{"filename": "", "parts": list(parts)}]}}
+
+
+def files(mail, start=DAY, end=DAY):
+    return [(f.name, f.content) for f in gmail.find_files(mail, start, end)]
+
+
+def test_finds_nested_files_in_every_page():
+    mail = FakeMail({
+        "a": message(at(31, 9), attachment("F.ZIP", attachmentId="x1"), attachment("logo.png", attachmentId="x2")),
+        "b": message(at(31, 10), attachment("f.xml", data=encoded(b"<a>\xff?>"))),
+    })
+    assert files(mail) == [("F.ZIP", b"big x1"), ("f.xml", b"<a>\xff?>")]
+
+
+def test_a_day_is_the_colombian_day():
+    mail = FakeMail({str(n): message(at(day, hour), attachment(f"{n}.xml", data="")) for n, (day, hour) in
+                     enumerate([(30, 23), (31, 0), (31, 23)])})
+    assert [name for name, _ in files(mail)] == ["1.xml", "2.xml"]
+    assert [name for name, _ in files(mail, date(2026, 12, 30))] == ["0.xml", "1.xml", "2.xml"]
+
+
+def test_huge_files_are_not_downloaded():
+    mail = FakeMail({"a": message(at(31, 9), attachment("a.zip", attachmentId="x", size=gmail.MAX_FILE + 1))})
+    assert files(mail) == []
+    assert len(mail.calls) == 2
+
+
+def test_no_messages():
+    assert files(FakeMail({})) == []
+
+
+@pytest.mark.parametrize("mail, text", [
+    (FakeMail({}, error=RefreshError("secret")), "Conectar Gmail"),
+    (FakeMail({}, error=requests.ConnectionError("secret")), "Internet"),
+    (FakeMail({}, status=403), "Gmail API"),
+    (FakeMail({}, status=500), "500"),
+])
+def test_problems_are_explained_without_details(mail, text):
+    with pytest.raises(gmail.GmailError, match=text) as error:
+        files(mail)
+    assert "secret" not in str(error.value)
+
+
+class FakeFlow:
+    def __init__(self, error=None):
+        self.error = error
+
+    def __call__(self, path, scopes):
+        assert scopes == ["https://www.googleapis.com/auth/gmail.readonly"]
+        return self
+
+    def run_local_server(self, **options):
+        if self.error:
+            raise self.error
+        return self
+
+    def to_json(self):
+        return "{}"
+
+
+def test_connecting_keeps_the_permission(tmp_path):
+    assert gmail.state(tmp_path) == "off"
+    (tmp_path / gmail.CLIENT).write_text("{}")
+    assert gmail.state(tmp_path) == "ready"
+    gmail.connect(tmp_path, FakeFlow())
+    assert gmail.state(tmp_path) == "on"
+
+
+def test_a_cancelled_login_keeps_the_previous_permission(tmp_path):
+    (tmp_path / gmail.TOKEN).write_text("old")
+    with pytest.raises(gmail.GmailError) as error:
+        gmail.connect(tmp_path, FakeFlow(ValueError("secret")))
+    assert "secret" not in str(error.value)
+    assert (tmp_path / gmail.TOKEN).read_text() == "old"
+
+
+def test_missing_files_are_explained(tmp_path):
+    with pytest.raises(gmail.GmailError, match="gmail_client.json"):
+        gmail.connect(tmp_path)
+    with pytest.raises(gmail.GmailError, match="Conectar"):
+        gmail.open_session(tmp_path)

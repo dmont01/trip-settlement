@@ -3,18 +3,19 @@
 import os
 from collections.abc import Iterable
 from dataclasses import asdict
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from settlement.credits import credit_statuses
 from settlement.expenses import Expense, expense_total, expenses_between, totals_by_kind
 from settlement.fleet import vehicle_results
-from settlement.invoices import InvoiceError, fills_with_invoices, read_invoice
+from settlement.invoices import Invoice, InvoiceError, fills_with_invoices, read_invoice
 from settlement.periods import month_period, settlement_period
 from settlement.rates import DriverRate, merge_rates
 from settlement.records import Records, read_records
@@ -33,7 +34,7 @@ from settlement.summary import (
 )
 from settlement.table import SheetError
 from settlement.trips import Trip, load_rates, load_trips, save_trips
-from web import gps
+from web import gmail, gps
 from web.source import Source, SourceError, load_source, saved_tabs
 from web.storage import load_invoices, save_invoices, save_tabs
 
@@ -47,6 +48,14 @@ source = load_source(os.environ.get("TRIP_DATA", "demo"))
 if not source.demo:
     # There is no login, so real data is only served to this computer.
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+
+
+@app.middleware("http")
+async def only_this_page(request: Request, call_next):
+    """Another website open in the browser cannot press this app's buttons."""
+    if request.method == "POST" and request.headers.get("sec-fetch-site", "same-origin") != "same-origin":
+        return JSONResponse({"detail": ["Petición no permitida"]}, status_code=403)
+    return await call_next(request)
 
 
 def _periods_from(
@@ -113,6 +122,8 @@ def data_source() -> dict:
         "demo": source.demo,
         "gps": not source.demo and (source.folder / "gps.json").exists(),
         "personal": bool(records.movements),
+        "gmail": "off" if source.demo else gmail.state(source.folder),
+        "invoice_sheet": source.save_to_sheet is not None,
     }
 
 
@@ -264,10 +275,26 @@ def list_invoices() -> list[dict]:
     return [asdict(i) for i in sorted(invoices, key=lambda i: i.issued_on, reverse=True)]
 
 
+def _plates() -> set[str]:
+    return {item.trip.plate for item in _all_trips()}
+
+
+def _keep(new: list[Invoice]) -> int:
+    """Add the invoices, replacing those already known. Returns how many are new."""
+    global invoices
+    known = {invoice.key: invoice for invoice in invoices}
+    updated = list((known | {invoice.key: invoice for invoice in new}).values())
+    added = len(updated) - len(invoices)
+    if updated != invoices:
+        if not source.demo:
+            save_invoices(source.folder, updated)
+        invoices = updated
+    return added
+
+
 @app.post("/api/invoices")
 async def add_invoice(request: Request) -> dict:
     """Read one invoice file. The same invoice is replaced, never added twice."""
-    global invoices
     # Another website cannot send this type without permission, which is never given.
     if request.headers.get("content-type") != "application/octet-stream":
         raise HTTPException(status_code=415, detail=["Tipo de archivo no aceptado"])
@@ -277,16 +304,63 @@ async def add_invoice(request: Request) -> dict:
         if len(content) > MAX_UPLOAD:
             raise HTTPException(status_code=413, detail=["el archivo es demasiado grande"])
     try:
-        invoice = read_invoice(content, {item.trip.plate for item in _all_trips()})
+        invoice = read_invoice(content, _plates())
     except InvoiceError as error:
         raise HTTPException(status_code=422, detail=[str(error)]) from error
-    added = all(invoice.key != known.key for known in invoices)
-    updated = [known for known in invoices if known.key != invoice.key] + [invoice]
-    if updated != invoices:
-        if not source.demo:
-            save_invoices(source.folder, updated)
-        invoices = updated
-    return {"added": added, "number": invoice.number}
+    return {"added": _keep([invoice]) == 1, "number": invoice.number}
+
+
+@app.post("/api/gmail/connect")
+def connect_gmail() -> dict:
+    """Open Google's page in the browser and wait for the user's permission."""
+    if source.demo:
+        raise HTTPException(status_code=409, detail=["Gmail solo se conecta con tus datos reales"])
+    try:
+        gmail.connect(source.folder)
+    except gmail.GmailError as error:
+        raise HTTPException(status_code=502, detail=[str(error)]) from error
+    return {"connected": True}
+
+
+def _mail_days(when: str, day: date | None) -> tuple[date, date]:
+    today = _today()
+    if when == "today":
+        return today, today
+    if when == "yesterday":
+        return today - timedelta(days=1), today - timedelta(days=1)
+    if day is None:
+        raise HTTPException(status_code=422, detail=["Elige una fecha"])
+    return month_period(day) if when == "month" else (day, day)
+
+
+@app.post("/api/gmail/invoices")
+def scan_gmail(when: Literal["today", "yesterday", "day", "month"], day: date | None = None) -> dict:
+    """Read the invoices received by mail on those days. Runs only from its button."""
+    if source.demo:
+        raise HTTPException(status_code=409, detail=["Gmail solo se consulta con tus datos reales"])
+    start, end = _mail_days(when, day)
+    plates, found, skipped = _plates(), [], []
+    try:
+        with gmail.open_session(source.folder) as session:
+            for file in gmail.find_files(session, start, end):
+                try:
+                    found.append(read_invoice(file.content, plates))
+                except InvoiceError as error:
+                    skipped.append(f"{file.name}: {error}")
+    except gmail.GmailError as error:
+        raise HTTPException(status_code=502, detail=[str(error)]) from error
+    return {"start": start, "end": end, "found": len(found), "added": _keep(found), "skipped": skipped}
+
+
+@app.post("/api/invoices/sheet")
+def save_invoices_to_sheet() -> dict:
+    """Add to Google Sheets the invoices it does not have. Runs only from its button."""
+    if source.save_to_sheet is None:
+        raise HTTPException(status_code=409, detail=["Falta «invoices_spreadsheet_id» en settings.json"])
+    try:
+        return {"added": source.save_to_sheet(invoices)}
+    except SourceError as error:
+        raise HTTPException(status_code=502, detail=[str(error)]) from error
 
 
 @app.post("/api/mileage")

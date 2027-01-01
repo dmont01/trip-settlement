@@ -4,3 +4,5 @@ __pycache__/
 .env
 credentials*.json
 data/private/
+client_secret*.json
+gmail_*.json

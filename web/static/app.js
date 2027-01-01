@@ -226,9 +226,13 @@ async function update() {
 }
 
 async function loadSource() {
-  const { demo, gps, personal } = await getJson("/api/source");
+  const { demo, gps, personal, gmail, invoice_sheet: sheet } = await getJson("/api/source");
   $("source").textContent = demo ? "Datos ficticios de demostración" : "Datos reales · uso interno";
   $("gps").hidden = !gps;
+  $("gmail").hidden = gmail === "off";
+  $("gmail-connect").textContent = gmail === "on" ? "Cambiar cuenta" : "Conectar Gmail";
+  $("gmail-scan").disabled = gmail !== "on";
+  $("invoice-sheet").hidden = !sheet;
   document.querySelector('#nav a[href="#personal"]').hidden = !personal;
 }
 

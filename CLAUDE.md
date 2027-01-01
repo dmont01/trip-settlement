@@ -42,6 +42,10 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
   hoja y reemplaza los datos en memoria; si hay errores, conserva los anteriores.
 - `web/gps.py`: kilómetros diarios del GPS, solo al pulsar su botón. La API también da
   órdenes a los camiones: aquí solo se permite entrar y leer kilómetros.
+- `web/gmail.py`: trae facturas del correo, solo lectura y solo con su botón. Pasos en
+  `docs/gmail.md`.
+- `web/invoice_sheet.py`: único lugar que escribe en Google Sheets. Solo añade filas a la
+  pestaña `Facturas` de un archivo aparte; nunca cambia ni borra.
 - `web/storage.py`: lo que se guarda en `data/private/`. La demo nunca se escribe.
 - `web/static/`: `app.js` (períodos y resumen) y `sections.js` (las demás secciones).
   La pantalla no calcula: pide los totales al servidor.

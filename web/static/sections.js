@@ -166,7 +166,7 @@ async function loadInvoices() {
   table("invoice-table", ["Fecha", "Factura", "Proveedor", "Concepto", "Vehículo", ">Galones", ">Total"],
     invoices.map((i) => [i.issued_on, i.number, i.supplier, i.concept || "—", i.plate || "Sin placa",
       num(i.gallons ? (i.gallons / 1000).toLocaleString("es-CO") : "—"), pesos(i.total)]),
-    { empty: "Todavía no has subido facturas" });
+    { empty: "Todavía no hay facturas" });
 }
 
 async function loadPersonal() {
@@ -211,6 +211,41 @@ async function uploadInvoices() {
   await loadInvoices();
 }
 
+// Press a button of the invoices: wait, and then show what happened.
+async function invoiceAction(button, url, waiting, describe) {
+  button.disabled = true;
+  $("invoice-status").textContent = waiting;
+  try {
+    const response = await fetch(url, { method: "POST" });
+    const result = await response.json();
+    $("invoice-status").textContent = response.ok
+      ? describe(result)
+      : Array.isArray(result.detail) ? result.detail.map((d) => d.msg ?? d).join(" ") : "No se pudo completar";
+  } catch (error) {
+    console.error(error);
+    $("invoice-status").textContent = "No se pudo completar";
+  } finally {
+    button.disabled = false;
+  }
+  await loadSource();
+  await loadInvoices();
+}
+
+function scanGmail() {
+  const when = $("gmail-when").value;
+  const day = when === "day" ? $("gmail-day").value : when === "month" ? $("gmail-month").value && `${$("gmail-month").value}-01` : "";
+  const url = `/api/gmail/invoices?${new URLSearchParams({ when, ...(day && { day }) })}`;
+  return invoiceAction($("gmail-scan"), url, "Buscando en Gmail… Un mes completo puede tardar un minuto.", (r) => [
+    `Correos del ${r.start}${r.end === r.start ? "" : ` al ${r.end}`}: ${r.found} facturas leídas, ${r.added} nuevas`,
+    ...(r.skipped.length ? ["Archivos que no se añadieron:", ...r.skipped] : []),
+  ].join("\n"));
+}
+
+function chooseMailDays() {
+  $("gmail-day").hidden = $("gmail-when").value !== "day";
+  $("gmail-month").hidden = $("gmail-when").value !== "month";
+}
+
 // Runs only when the user clicks: nothing is read in the background.
 async function updateMileage() {
   $("mileage").disabled = true;
@@ -235,4 +270,10 @@ function startSections() {
   $("clear").addEventListener("click", () => { clearFilters(); loadTrips().catch(showError); });
   $("files").addEventListener("change", () => uploadInvoices().catch(showError));
   $("mileage").addEventListener("click", updateMileage);
+  $("gmail-when").addEventListener("change", chooseMailDays);
+  $("gmail-scan").addEventListener("click", () => scanGmail().catch(showError));
+  $("gmail-connect").addEventListener("click", () => invoiceAction($("gmail-connect"), "/api/gmail/connect",
+    "Da el permiso en la ventana de Google que se abrió. Tienes 3 minutos.", () => "Gmail conectado").catch(showError));
+  $("invoice-sheet").addEventListener("click", () => invoiceAction($("invoice-sheet"), "/api/invoices/sheet",
+    "Guardando en Google Sheets…", (r) => `Facturas añadidas a la hoja: ${r.added}`).catch(showError));
 }
