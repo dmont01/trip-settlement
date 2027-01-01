@@ -368,3 +368,17 @@ def test_invoices_of_a_vehicle_without_trips_get_its_plate(monkeypatch):
     monkeypatch.setattr(web_app, "source", replace(web_app.source, other_plates=("DEMO-09",)))
     send_invoice(content)
     assert [i.plate for i in web_app.invoices] == ["DEMO-09"]
+
+
+@pytest.mark.parametrize("query, account", [("", 1), ("?account=1", 1), ("?account=2", 2)])
+def test_each_connect_button_opens_its_own_account(monkeypatch, tmp_path, query, account):
+    scan_with(monkeypatch, tmp_path, [])
+    opened = []
+    monkeypatch.setattr(web_app.gmail, "connect", lambda folder, number: opened.append(number))
+    assert client.post(f"/api/gmail/connect{query}").status_code == 200
+    assert opened == [account]
+
+
+def test_an_account_that_does_not_exist_is_rejected(monkeypatch, tmp_path):
+    scan_with(monkeypatch, tmp_path, [])
+    assert client.post("/api/gmail/connect?account=3").status_code == 422

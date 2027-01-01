@@ -5,9 +5,9 @@ from collections.abc import Iterable
 from dataclasses import asdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -323,7 +323,7 @@ async def add_invoice(request: Request) -> dict:
 
 
 @app.post("/api/gmail/connect")
-def connect_gmail(account: Literal[1, 2] = 1) -> dict:
+def connect_gmail(account: Annotated[int, Query(ge=1, le=len(gmail.ACCOUNTS))] = 1) -> dict:
     """Open Google's page in the browser and wait for the user's permission."""
     if source.demo:
         raise HTTPException(status_code=409, detail=["Gmail solo se conecta con tus datos reales"])
