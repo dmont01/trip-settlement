@@ -4,7 +4,16 @@ import pytest
 
 from settlement.periods import month_period
 from settlement.rates import DriverRate
-from settlement.summary import cost_breakdown, group_by_period, rank_by, settle, totals
+from settlement.summary import (
+    change_percent,
+    changes,
+    cost_breakdown,
+    group_by_period,
+    margin_percent,
+    rank_by,
+    settle,
+    totals,
+)
 from settlement.trips import Trip
 
 RATES = [
@@ -131,3 +140,32 @@ def test_a_month_joins_its_two_fortnights_but_not_another_month():
     groups = group_by_period(items, month_period)
     assert [len(trips) for trips in groups.values()] == [2, 1]
     assert list(groups) == [date(2026, 2, 1), date(2026, 3, 1)]
+
+
+@pytest.mark.parametrize(
+    "net, gross, expected",
+    [(294, 500, 59), (1, 3, 33), (125, 1000, 13), (-106, 100, -106), (-50, 0, 0)],
+)
+def test_margin_is_a_whole_percentage_of_the_income(net, gross, expected):
+    assert margin_percent({"net": net, "gross": gross}) == expected
+
+
+@pytest.mark.parametrize(
+    "now, before, expected",
+    [
+        (150, 100, 50),
+        (50, 100, -50),
+        (100, 100, 0),
+        (50, -100, 150),  # from a loss to a gain is an improvement
+        (-200, -100, -100),
+        (10, 0, None),  # nothing to compare with
+    ],
+)
+def test_change_against_the_previous_period(now, before, expected):
+    assert change_percent(now, before) == expected
+
+
+def test_changes_without_a_previous_period_are_empty():
+    now = {"net": 1, "gross": 2, "costs": 1, "trips": 1, "pending": 0}
+    assert changes(now, None) == {"net": None, "gross": None, "costs": None, "trips": None}
+    assert changes(now, now) == {"net": 0, "gross": 0, "costs": 0, "trips": 0}

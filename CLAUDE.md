@@ -19,7 +19,8 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
   Un importe vacío no es cero: deja el viaje pendiente, visible pero sin sumar.
 - `settlement/sheet.py`: convierte las filas de la hoja de cálculo en viajes. Busca
   las columnas por nombre, ignora plantillas vacías y reúne todos los errores.
-- `settlement/summary.py`: costos, utilidad, totales y rankings. Sin web ni archivos.
+- `settlement/summary.py`: costos, utilidad, margen, variaciones, totales y rankings.
+  Sin web ni archivos.
   Usa el pago anotado en el viaje (`driver_pay`) y, si está vacío, la tarifa.
   Un pago distinto de la tarifa marca el viaje como especial. Resta un almuerzo
   por conductor y día trabajado; no se reparte entre viajes, vehículos ni clientes.
