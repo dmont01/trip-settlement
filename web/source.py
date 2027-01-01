@@ -15,6 +15,7 @@ from google.auth.exceptions import GoogleAuthError
 from google.auth.transport.requests import AuthorizedSession
 from google.oauth2.service_account import Credentials
 
+from settlement.invoices import Invoice
 from settlement.records import TABS, keep_columns
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -39,12 +40,18 @@ class Source:
     lunch_per_day: int
     read_rows: Callable[[], list[list[str]]]  # the trips
     read_tabs: Callable[[], dict[str, list[list[str]]]]  # every other tab that exists
+    # Saves invoices in a sheet and returns how many rows were new. None: not set up.
+    save_to_sheet: Callable[[list[Invoice]], dict[str, int]] | None = None
+    other_plates: tuple[str, ...] = ()  # vehicles without trips whose invoices matter
 
 
-def _google(session, spreadsheet_id: str, rest: str) -> dict:
+def google_request(
+    session, spreadsheet_id: str, rest: str, problems: dict[int, str] = PROBLEMS, body: dict | None = None,
+) -> dict:
+    """Ask for something or, with a body, send it."""
     url = f"https://sheets.googleapis.com/v4/spreadsheets/{quote(spreadsheet_id, safe='')}{rest}"
     try:
-        response = session.get(url, timeout=20)
+        response = session.get(url, timeout=20) if body is None else session.post(url, json=body, timeout=20)
     except GoogleAuthError as error:
         raise SourceError(
             "Google no aceptó la clave o no se pudo conectar: revisa credentials.json e Internet"
@@ -53,19 +60,19 @@ def _google(session, spreadsheet_id: str, rest: str) -> dict:
         raise SourceError("No se pudo conectar con Google: revisa tu conexión a Internet") from error
     if not response.ok:
         status = response.status_code
-        raise SourceError(PROBLEMS.get(status, f"Google respondió con un error ({status})"))
+        raise SourceError(problems.get(status, f"Google respondió con un error ({status})"))
     return response.json()
 
 
 def google_rows(session, spreadsheet_id: str, sheet_name: str) -> list[list[str]]:
     """Read every cell of one sheet as it is displayed."""
     cells = quote(f"'{sheet_name}'", safe="")
-    return _google(session, spreadsheet_id, f"/values/{cells}").get("values", [])
+    return google_request(session, spreadsheet_id, f"/values/{cells}").get("values", [])
 
 
 def google_tabs(session, spreadsheet_id: str) -> dict[str, list[list[str]]]:
     """Read the known tabs that exist, keeping only the columns the app uses."""
-    sheets = _google(session, spreadsheet_id, "?fields=sheets.properties.title").get("sheets", [])
+    sheets = google_request(session, spreadsheet_id, "?fields=sheets.properties.title").get("sheets", [])
     names = [name for name in TABS if name in {sheet["properties"]["title"] for sheet in sheets}]
     tabs = {name: keep_columns(google_rows(session, spreadsheet_id, name), TABS[name][2]) for name in names}
     return {name: rows for name, rows in tabs.items() if rows}
@@ -89,26 +96,36 @@ def _private_source(folder: Path) -> Source:
         spreadsheet_id = settings["spreadsheet_id"]
         sheet_name = settings["sheet_name"]
         lunch = settings["lunch_per_day"]
+        invoices_id = settings.get("invoices_spreadsheet_id")
+        other_plates = settings.get("other_plates", [])
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise SourceError(f"Falta {path} o no es válido. Mira docs/google-sheets.md") from error
+    if not isinstance(other_plates, list) or not all(isinstance(p, str) for p in other_plates):
+        raise SourceError("«other_plates» debe ser una lista de placas entre comillas")
     if type(lunch) is not int or lunch < 0:
         raise SourceError("«lunch_per_day» debe ser un número entero de pesos")
 
-    def google(read: Callable, *names: str):
+    def google(read: Callable, *values, sheet: str = spreadsheet_id, scopes: list[str] = READ_ONLY):
         key = folder / "credentials.json"
         if not key.exists():
             raise SourceError(f"Falta la clave de Google: {key}. Mira docs/google-sheets.md")
         try:
-            credentials = Credentials.from_service_account_file(key, scopes=READ_ONLY)
+            credentials = Credentials.from_service_account_file(key, scopes=scopes)
         except (OSError, ValueError, GoogleAuthError) as error:
             raise SourceError("credentials.json no es una clave de cuenta de servicio") from error
         with AuthorizedSession(credentials) as session:
-            return read(session, spreadsheet_id, *names)
+            return read(session, sheet, *values)
+
+    def save_to_sheet(invoices: list[Invoice]) -> dict[str, int]:
+        from web.invoice_sheet import WRITE, save  # it uses this module
+        return google(save, invoices, sheet=invoices_id, scopes=WRITE)
 
     return Source(
         demo=False, folder=folder, lunch_per_day=lunch,
         read_rows=lambda: google(google_rows, sheet_name),
         read_tabs=lambda: google(google_tabs),
+        save_to_sheet=save_to_sheet if invoices_id else None,
+        other_plates=tuple(other_plates),
     )
 
 

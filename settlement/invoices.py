@@ -20,7 +20,10 @@ MAX_XML = 5_000_000  # bytes once unzipped; a real invoice is far smaller
 CAC = "{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}"
 CBC = "{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}"
 GALLONS = {"GLL", "1G"}  # the standard code and the one a fuel supplier uses
-FUEL = re.compile(r"acpm|di[eé]sel|gasolina|combustible", re.I)
+GENERIC_UNIT = "94"  # «unit»: gallons only if the product itself is fuel
+FUEL = re.compile(r"\b(acpm|bioacem|(bio)?di[eé]sel|gasolina|combustible|corriente)\b", re.I)
+OIL = re.compile(r"aceite|\d+w-?\d+", re.I)  # sold by the gallon, and some are «for diesel»
+TOLL = re.compile(r"\bpeajes?\b|^servicio plaza ", re.I)  # some tolls are called «plaza»
 
 
 class InvoiceError(ValueError):
@@ -106,7 +109,11 @@ def read_invoice(content: bytes, plates: Iterable[str]) -> Invoice:
         detail = " ".join((line.findtext(f"{CAC}Item/{CBC}Description") or "").split())
         details.append(detail)
         quantity = line.find(f"{CBC}InvoicedQuantity")
-        if quantity is not None and quantity.get("unitCode") in GALLONS and FUEL.search(detail):
+        unit = None if quantity is None else quantity.get("unitCode")
+        # match() looks only at the start, so a «filtro de combustible» is not fuel.
+        if OIL.search(detail):
+            continue
+        if (unit in GALLONS and FUEL.search(detail)) or (unit == GENERIC_UNIT and FUEL.match(detail)):
             gallons += _decimal(quantity.text)
     try:
         issued_on = date.fromisoformat(find(f"{CBC}IssueDate"))
@@ -124,6 +131,23 @@ def read_invoice(content: bytes, plates: Iterable[str]) -> Invoice:
         plate=mentioned[0] if len(mentioned) == 1 else "",
         gallons=_whole(gallons * 1000),
     )
+
+
+def billed_by_vehicle(invoices: Iterable[Invoice], start: date, end: date) -> list[dict]:
+    """What the invoices of the period add up to for each vehicle. Only information.
+
+    Part of it is already in the trips, as fuel and tolls, so it is never subtracted.
+    """
+    rows: dict[str, dict] = {}
+    for invoice in invoices:
+        if invoice.plate and start <= invoice.issued_on <= end:
+            row = rows.setdefault(
+                invoice.plate, {"plate": invoice.plate, "invoices": 0, "fuel": 0, "tolls": 0, "other": 0, "total": 0})
+            toll = TOLL.search(invoice.concept)
+            row["fuel" if invoice.gallons else "tolls" if toll else "other"] += invoice.total
+            row["total"] += invoice.total
+            row["invoices"] += 1
+    return sorted(rows.values(), key=lambda row: (-row["total"], row["plate"]))
 
 
 def fills_with_invoices(fills: list[Fill], invoices: Iterable[Invoice]) -> list[Fill]:

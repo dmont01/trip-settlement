@@ -29,6 +29,7 @@
     <a href="#resumen">Resumen</a>
     <a href="#viajes">Viajes</a>
     <a href="#vehiculos">Vehículos</a>
+    <a href="#peajes">Peajes</a>
     <a href="#conductores">Conductores</a>
     <a href="#clientes">Clientes</a>
     <a href="#creditos">Créditos</a>
@@ -84,8 +85,13 @@
         </div>
       </section>
       <section class="card">
+        <h2>Facturado por vehículo</h2>
+        <p class="muted">Suma de las facturas electrónicas con su placa. Es informativo: el combustible y los peajes ya están en los viajes.</p>
+        <div id="billed-table" class="scroll"></div>
+      </section>
+      <section class="card">
         <h2>Consumo de combustible</h2>
-        <p class="muted">Usa todos los tanqueos registrados, no solo los de este período</p>
+        <p class="muted">Usa los últimos tanqueos seguidos, aunque sean de otro período. Más de 15 días sin tanqueos corta el cálculo</p>
         <div id="consumption" class="scroll"></div>
       </section>
       <div class="grid">
@@ -93,6 +99,16 @@
         <section class="card"><h2>Documentos</h2><div id="vehicle-documents" class="scroll"></div></section>
       </div>
       <section class="card"><h2>Gastos del período</h2><div id="expense-table" class="scroll"></div></section>
+    </div>
+
+    <div id="s-peajes" class="view" hidden>
+      <section class="card">
+        <h2>Peajes: anotado y facturado</h2>
+        <p class="muted">Solo es una comparación: no cambia los viajes ni la utilidad. La diferencia usa únicamente los días con los mismos pasos anotados y facturados.</p>
+        <div id="toll-vehicles" class="scroll"></div>
+        <p id="toll-unread" class="warn" hidden></p>
+      </section>
+      <section class="card"><h2>Día por día</h2><div id="toll-days" class="scroll"></div></section>
     </div>
 
     <div id="s-conductores" class="view" hidden>
@@ -115,8 +131,27 @@
     <div id="s-facturas" class="view" hidden>
       <section class="card">
         <h2>Facturas electrónicas</h2>
-        <p class="muted">Elige los archivos .zip o .xml que llegan al correo. Se leen y guardan solo en este computador. No se suman solas a los gastos.</p>
-        <div class="filters"><label>Archivos <input id="files" type="file" accept=".zip,.xml" multiple></label></div>
+        <p class="muted">Se guardan en este computador. No se suman solas a los gastos.</p>
+        <div id="gmail" class="filters" hidden>
+          <button id="gmail-connect-1" type="button"></button>
+          <button id="gmail-connect-2" type="button"></button>
+          <label id="gmail-which">Buscar en <select id="gmail-account">
+            <option value="">Las dos cuentas</option>
+            <option value="1">Gmail 1</option>
+            <option value="2">Gmail 2</option>
+          </select></label>
+          <label>Correos de <select id="gmail-when">
+            <option value="today">Hoy</option>
+            <option value="yesterday">Ayer</option>
+            <option value="day">Una fecha</option>
+            <option value="month">Todo un mes</option>
+          </select></label>
+          <input id="gmail-day" type="date" aria-label="Fecha del correo" hidden>
+          <input id="gmail-month" type="month" aria-label="Mes del correo" hidden>
+          <button id="gmail-scan" type="button">Buscar en Gmail</button>
+        </div>
+        <div class="filters"><label>Subir archivos .zip o .xml <input id="files" type="file" accept=".zip,.xml" multiple></label>
+          <button id="invoice-sheet" type="button" hidden>Guardar en Google Sheets</button></div>
         <p id="invoice-status" class="muted multiline" role="status"></p>
         <div id="invoice-table" class="scroll"></div>
       </section>

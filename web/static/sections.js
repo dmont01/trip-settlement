@@ -3,7 +3,7 @@
 // Every section asks the server for its figures: nothing is calculated here.
 
 const SECTIONS = {
-  resumen: loadAlerts, viajes: loadTrips, vehiculos: loadVehicles, conductores: loadDrivers,
+  resumen: loadAlerts, viajes: loadTrips, vehiculos: loadVehicles, peajes: loadTolls, conductores: loadDrivers,
   clientes: null, creditos: loadCredits, facturas: loadInvoices, personal: loadPersonal,
 };
 const DOCUMENT_STATES = { expired: "Vencido", soon: "Vence pronto", ok: "Al día", unknown: "Sin fecha válida" };
@@ -114,12 +114,15 @@ async function loadVehicles() {
     ["Vehículo", ">Viajes", ">Ingreso", ">Utilidad de viajes", ">Gastos", ">Queda", ">Km"],
     data.vehicles.map((v) => [v.plate, num(v.trips), pesos(v.gross), pesos(v.net), pesos(v.expenses),
       pesos(v.after_expenses), num(v.km === null ? "Sin dato" : v.km.toLocaleString("es-CO"))]));
+  table("billed-table", ["Vehículo", ">Facturas", ">Combustible", ">Peajes", ">Otros", ">Total"],
+    data.billed.map((b) => [b.plate, num(b.invoices), pesos(b.fuel), pesos(b.tolls), pesos(b.other), pesos(b.total)]),
+    { empty: "Sin facturas con placa en este período" });
   table("consumption", ["Vehículo", "Entre", ">Km", ">Galones", ">Km por galón", "Calidad"],
     data.vehicles.filter((v) => v.consumption).map(({ plate, consumption: c }) => [
       plate, `${c.start} y ${c.end}`, num(c.missing_days ? "—" : c.km.toLocaleString("es-CO")), num(c.gallons.toLocaleString("es-CO")),
       num(c.km_per_gallon === null ? "—" : c.km_per_gallon.toLocaleString("es-CO")),
       c.missing_days ? `Faltan ${c.missing_days} días de GPS` : c.exact ? "Entre tanques llenos" : "Aproximado"]),
-    { empty: "Hacen falta al menos dos tanqueos de un vehículo" });
+    { empty: "Hacen falta al menos dos tanqueos de un vehículo con 15 días o menos entre ellos" });
   if (data.doubtful_fills.length) {
     $("consumption").append(warn(`Revisa ${data.doubtful_fills.length} tanqueos: galones × precio no da el valor pagado. `
       + data.doubtful_fills.map((f) => `${f.plate} ${f.filled_on}`).join(", ")));
@@ -132,6 +135,28 @@ async function loadVehicles() {
       e.pending ? warn("Pendiente, sin restar") : "Pagado", pesos(e.amount)]),
     { empty: "Sin gastos en este período" });
   $("mileage-status").textContent = data.mileage_until ? `Hay datos hasta el ${data.mileage_until}` : "Todavía no hay kilómetros";
+}
+
+const TOLL_STATES = {
+  compared: "Comparado", no_trip: "Sin peajes anotados", no_invoices: "Sin facturas",
+  fewer: "Faltan facturas", more: "Más pasos que los anotados",
+};
+
+async function loadTolls() {
+  const data = await periodJson("tolls");
+  if (!data) return;
+  const difference = (value) => num(value === null ? "—" : `${value > 0 ? "+" : ""}${money.format(value)}`);
+  table("toll-vehicles",
+    ["Vehículo", ">Anotado", ">Facturado", ">Pasos", ">Días comparados", ">Diferencia", ">Días por revisar"],
+    data.vehicles.map((v) => [v.plate, pesos(v.noted), pesos(v.billed), num(v.passes), num(v.days),
+      difference(v.difference), num(v.review_days)]),
+    { empty: "Sin peajes en este período" });
+  table("toll-days", ["Fecha", "Vehículo", ">Anotado", ">Pasos anotados", ">Facturado", ">Pasos facturados", ">Diferencia", "Estado"],
+    data.days.map((d) => [d.day, d.plate, pesos(d.noted), num(d.noted_passes ?? "—"),
+      pesos(d.billed), num(d.passes), difference(d.difference), TOLL_STATES[d.state]]),
+    { empty: "Sin peajes en este período" });
+  $("toll-unread").hidden = !data.unread.length;
+  $("toll-unread").textContent = `Facturas de peaje que no se entendieron: ${data.unread.join(", ")}`;
 }
 
 async function loadDrivers() {
@@ -166,7 +191,7 @@ async function loadInvoices() {
   table("invoice-table", ["Fecha", "Factura", "Proveedor", "Concepto", "Vehículo", ">Galones", ">Total"],
     invoices.map((i) => [i.issued_on, i.number, i.supplier, i.concept || "—", i.plate || "Sin placa",
       num(i.gallons ? (i.gallons / 1000).toLocaleString("es-CO") : "—"), pesos(i.total)]),
-    { empty: "Todavía no has subido facturas" });
+    { empty: "Todavía no hay facturas" });
 }
 
 async function loadPersonal() {
@@ -211,6 +236,91 @@ async function uploadInvoices() {
   await loadInvoices();
 }
 
+// Press a button of the invoices: wait, and then show what happened.
+async function invoiceAction(button, url, waiting, describe) {
+  button.disabled = true;
+  $("invoice-status").textContent = waiting;
+  try {
+    const response = await fetch(url, { method: "POST" });
+    const result = await response.json();
+    $("invoice-status").textContent = response.ok
+      ? describe(result)
+      : Array.isArray(result.detail) ? result.detail.map((d) => d.msg ?? d).join(" ") : "No se pudo completar";
+  } catch (error) {
+    console.error(error);
+    $("invoice-status").textContent = "No se pudo completar";
+  } finally {
+    button.disabled = false;
+  }
+  await loadSource();
+  await loadInvoices();
+}
+
+// The days of a month up to today, as 2026-11-01.
+function monthDays(month) {
+  const [year, number] = month.split("-").map(Number);
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  return Array.from({ length: new Date(year, number, 0).getDate() }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`)
+    .filter((day) => day <= today);
+}
+
+// What to ask for: one search for each account and day.
+function mailSearches() {
+  const when = $("gmail-when").value;
+  const chosen = Number($("gmail-account").value);
+  const accounts = chosen && connectedAccounts.length > 1 ? [chosen] : connectedAccounts;
+  const days = when === "day" ? [$("gmail-day").value].filter(Boolean)
+    : when === "month" ? ($("gmail-month").value ? monthDays($("gmail-month").value) : [])
+    : [null];
+  return accounts.flatMap((account) => days.map((day) => ({
+    account, text: day ?? (when === "today" ? "hoy" : "ayer"),
+    query: new URLSearchParams(day ? { when: "day", day, account } : { when, account }),
+  })));
+}
+
+// Each day is saved before the next one, so closing the page does not lose the work.
+async function scanGmail() {
+  const searches = mailSearches();
+  if (!searches.length) {
+    $("invoice-status").textContent = "No se buscó nada: elige una fecha que no sea futura.";
+    return;
+  }
+  const [button, skipped, totals, problem] = [$("gmail-scan"), [], {}, []];
+  button.disabled = true;
+  const summary = () => Object.entries(totals).map(([account, t]) => `Gmail ${account}: ${t.found} facturas leídas, ${t.added} nuevas`);
+  for (const [i, { account, text, query }] of searches.entries()) {
+    $("invoice-status").textContent = [`Buscando en Gmail ${account}: ${text} (${i + 1} de ${searches.length})…`,
+      "Google permite unos 75 correos por minuto. Lo ya leído queda guardado.", ...summary()].join("\n");
+    try {
+      const response = await fetch(`/api/gmail/invoices?${query}`, { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail.map((d) => d.msg ?? d).join(" "));
+      totals[account] ??= { found: 0, added: 0 };
+      totals[account].found += result.found;
+      totals[account].added += result.added;
+      skipped.push(...result.skipped);
+    } catch (error) {
+      console.error(error);
+      problem.push(`La búsqueda se detuvo en Gmail ${account}, ${text}: ${error.message}`);
+      break;
+    }
+  }
+  const hint = $("gmail-when").value === "month" ? [`Para ver sus peajes y totales, elige ${$("gmail-month").value} arriba.`] : [];
+  $("invoice-status").textContent = [...problem, ...summary(), ...hint,
+    ...(skipped.length ? ["Archivos que no se añadieron:", ...skipped] : [])].join("\n");
+  button.disabled = false;
+  await loadInvoices();
+}
+
+function chooseMailDays() {
+  // Start with the period on screen, so the search never begins empty.
+  $("gmail-day").value ||= selected;
+  $("gmail-month").value ||= selected.slice(0, 7);
+  $("gmail-day").hidden = $("gmail-when").value !== "day";
+  $("gmail-month").hidden = $("gmail-when").value !== "month";
+}
+
 // Runs only when the user clicks: nothing is read in the background.
 async function updateMileage() {
   $("mileage").disabled = true;
@@ -235,4 +345,13 @@ function startSections() {
   $("clear").addEventListener("click", () => { clearFilters(); loadTrips().catch(showError); });
   $("files").addEventListener("change", () => uploadInvoices().catch(showError));
   $("mileage").addEventListener("click", updateMileage);
+  $("gmail-when").addEventListener("change", chooseMailDays);
+  $("gmail-scan").addEventListener("click", () => scanGmail().catch(showError));
+  for (const account of [1, 2]) {
+    const button = $(`gmail-connect-${account}`);
+    button.addEventListener("click", () => invoiceAction(button, `/api/gmail/connect?account=${account}`,
+      "Da el permiso en la ventana de Google que se abrió. Tienes 3 minutos.", () => "Gmail conectado").catch(showError));
+  }
+  $("invoice-sheet").addEventListener("click", () => invoiceAction($("invoice-sheet"), "/api/invoices/sheet",
+    "Guardando en Google Sheets…", (r) => `Añadidas a la hoja: ${r.invoices} facturas y ${r.tolls} peajes`).catch(showError));
 }

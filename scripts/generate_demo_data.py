@@ -5,6 +5,7 @@
 - sheet.csv: a fictional trip spreadsheet with newer data, read by the update button.
 - tabs.json: the other tabs: expenses, fuel, credits, documents and family.
 - mileage.csv: kilometers per day, as the GPS would give them.
+- invoices.json: electronic invoices of tolls, to compare with those of the trips.
 - factura-ejemplo.xml: an electronic invoice to try the upload.
 """
 
@@ -48,6 +49,7 @@ SPECIAL_PAY = {"Popayán": 90_000, "Buga": 35_000}  # by destination: long and l
 SHEET_HEADER = [
     "", "N° Viaje", "Fecha", "Placa", "Conductor", "Cliente", "Origen", "Destino",
     "Total Bruto", "Combustible", "Total Peajes", "Valor Cargue", "Pago Conductor",
+    "Cant. Peajes",
 ]
 EMPTY_TEMPLATES = 5  # unused rows at the end of the sheet, with only an id and a date
 
@@ -72,6 +74,7 @@ def make_trips() -> list[dict]:
                 "tolls": tolls * TOLL_PRICE,
                 "loading": rng.choice([0, 0, 0, 40_000]),
                 "driver_pay": SPECIAL_PAY.get(destination, "") if number % 5 == 0 else "",
+                "toll_count": tolls,
             })
         day += timedelta(days=1)
     return trips
@@ -80,7 +83,7 @@ def make_trips() -> list[dict]:
 def hide_amounts(trip: dict, since: date) -> dict:
     if trip["trip_date"] < since:
         return trip
-    return trip | {"gross": "", "fuel": "", "tolls": ""}
+    return trip | {"gross": "", "fuel": "", "tolls": "", "toll_count": ""}
 
 
 def money(amount) -> str:
@@ -117,6 +120,29 @@ def make_fills(mileage: list[tuple]) -> list[list]:
             used[plate] = 0
         used[plate] = used.get(plate, 0) + meters
     return rows
+
+
+BOOTHS = [("NORTE", 16_100), ("CENTRO", 17_400), ("SUR", 17_400)]
+
+
+def make_toll_invoices(trips: list[dict]) -> list[dict]:
+    """Two vehicles get an invoice each time they go through a toll; so does a private car."""
+    passes = [
+        (trip["trip_date"], trip["plate"])
+        for trip in trips
+        if trip["trip_date"] >= date(2026, 11, 16) and trip["plate"] in ("DEMO-01", "DEMO-02")
+        for _ in range((trip["tolls"] or 0) // TOLL_PRICE)
+    ] + [(date(2026, 12, 6), "DEMO-09")] * 2
+    invoices = []
+    for number, (day, plate) in enumerate(passes, 1):
+        booth, price = BOOTHS[number % len(BOOTHS)]
+        month = ("noviembre", "diciembre")[day.month - 11]
+        invoices.append({
+            "key": f"peaje-ficticio-{number:04}", "number": f"PD-{number:04}", "issued_on": day,
+            "supplier": "Peajes Demo", "total": price, "plate": plate, "gallons": 0,
+            "concept": f"SERVICIO PEAJE {booth} de el dia {day.day} de {month} placa: {plate} CATEGORIA B2",
+        })
+    return invoices
 
 
 def make_tabs(mileage: list[tuple]) -> dict[str, list]:
@@ -202,11 +228,11 @@ def main() -> None:
         [],
         SHEET_HEADER,
         *(
-            ["", *(trip[key] for key in texts), *(money(trip[key]) for key in amounts)]
+            ["", *(trip[key] for key in texts), *(money(trip[key]) for key in amounts), trip["toll_count"]]
             for trip in latest
         ),
         *(
-            ["", f"T-{len(trips) + i:04}", SHEET_END, "", "", "", "", "", "", "", "", "$0", ""]
+            ["", f"T-{len(trips) + i:04}", SHEET_END, "", "", "", "", "", "", "", "", "$0", "", ""]
             for i in range(1, EMPTY_TEMPLATES + 1)
         ),
     ])
@@ -215,6 +241,8 @@ def main() -> None:
     write("mileage.csv", [("day", "plate", "meters"), *mileage])
     tabs = json.dumps(make_tabs(mileage), ensure_ascii=False, indent=1, default=str)
     (OUTPUT / "tabs.json").write_text(tabs + "\n", encoding="utf-8", newline="\n")
+    tolls = json.dumps(make_toll_invoices(trips), ensure_ascii=False, indent=1, default=str)
+    (OUTPUT / "invoices.json").write_text(tolls + "\n", encoding="utf-8", newline="\n")
     (OUTPUT / "factura-ejemplo.xml").write_text(INVOICE, encoding="utf-8", newline="\n")
 
 

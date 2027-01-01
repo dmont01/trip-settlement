@@ -14,6 +14,7 @@ from settlement.table import day, money, parse_rows, read_table, required_money,
 COLUMNS = ["Fecha", "Placa", "Galones", "Precio / Galón", "Valor Tanqueado"]
 FULL = "Tanque Lleno"  # optional: «Sí» when the tank was filled up
 GALLONS = re.compile(r"(\d+)(?:\.(\d{1,3}))?")
+MAX_GAP = 15  # days between two fills; more means that some are missing
 TOLERANCE = 5  # percent between gallons × price and the amount paid
 
 
@@ -85,17 +86,33 @@ def meters_between(mileage: Iterable[DayMileage], plate: str, start: date, end: 
     return sum(found) if found else None
 
 
+def _latest_stretch(fills: list[Fill]) -> list[Fill]:
+    """The most recent fills in a row, on two days or more, without a long gap.
+
+    A long gap means fills were not written down: their kilometers would count
+    without their gallons, and the vehicle would seem to use almost nothing.
+    """
+    stretches: list[list[Fill]] = []
+    for fill in sorted(fills, key=lambda f: f.filled_on):
+        if stretches and (fill.filled_on - stretches[-1][-1].filled_on).days <= MAX_GAP:
+            stretches[-1].append(fill)
+        else:
+            stretches.append([fill])
+    useful = [s for s in stretches if s[0].filled_on < s[-1].filled_on]
+    return useful[-1] if useful else []
+
+
 def consumption(fills: Iterable[Fill], mileage: Iterable[DayMileage], plate: str) -> Consumption | None:
     """Kilometers from one fill to the last one, and the gallons put in after the first.
 
     Between two full tanks it is exact: the fuel added is the fuel used. Without that
     mark every fill is used and the result is only an estimate.
     """
-    own = sorted((f for f in fills if f.plate == plate), key=lambda f: f.filled_on)
+    own = _latest_stretch([f for f in fills if f.plate == plate])
     full = [f for f in own if f.full]
     exact = len({f.filled_on for f in full}) >= 2
     limits = full if exact else own
-    if not limits or limits[0].filled_on == limits[-1].filled_on:
+    if not limits:
         return None
     start, end = limits[0].filled_on, limits[-1].filled_on
     meters = {item.day: item.meters for item in mileage if item.plate == plate}

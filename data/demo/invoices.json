@@ -1,0 +1,1672 @@
+[
+ {
+  "key": "peaje-ficticio-0001",
+  "number": "PD-0001",
+  "issued_on": "2026-11-16",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 16 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0002",
+  "number": "PD-0002",
+  "issued_on": "2026-11-16",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 16 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0003",
+  "number": "PD-0003",
+  "issued_on": "2026-11-16",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 16 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0004",
+  "number": "PD-0004",
+  "issued_on": "2026-11-16",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 16 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0005",
+  "number": "PD-0005",
+  "issued_on": "2026-11-16",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 16 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0006",
+  "number": "PD-0006",
+  "issued_on": "2026-11-16",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 16 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0007",
+  "number": "PD-0007",
+  "issued_on": "2026-11-17",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 17 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0008",
+  "number": "PD-0008",
+  "issued_on": "2026-11-17",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 17 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0009",
+  "number": "PD-0009",
+  "issued_on": "2026-11-17",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 17 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0010",
+  "number": "PD-0010",
+  "issued_on": "2026-11-17",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 17 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0011",
+  "number": "PD-0011",
+  "issued_on": "2026-11-17",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 17 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0012",
+  "number": "PD-0012",
+  "issued_on": "2026-11-17",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 17 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0013",
+  "number": "PD-0013",
+  "issued_on": "2026-11-18",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 18 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0014",
+  "number": "PD-0014",
+  "issued_on": "2026-11-18",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 18 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0015",
+  "number": "PD-0015",
+  "issued_on": "2026-11-18",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 18 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0016",
+  "number": "PD-0016",
+  "issued_on": "2026-11-18",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 18 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0017",
+  "number": "PD-0017",
+  "issued_on": "2026-11-18",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 18 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0018",
+  "number": "PD-0018",
+  "issued_on": "2026-11-18",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 18 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0019",
+  "number": "PD-0019",
+  "issued_on": "2026-11-18",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 18 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0020",
+  "number": "PD-0020",
+  "issued_on": "2026-11-18",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 18 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0021",
+  "number": "PD-0021",
+  "issued_on": "2026-11-18",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 18 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0022",
+  "number": "PD-0022",
+  "issued_on": "2026-11-18",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 18 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0023",
+  "number": "PD-0023",
+  "issued_on": "2026-11-19",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 19 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0024",
+  "number": "PD-0024",
+  "issued_on": "2026-11-19",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 19 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0025",
+  "number": "PD-0025",
+  "issued_on": "2026-11-19",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 19 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0026",
+  "number": "PD-0026",
+  "issued_on": "2026-11-19",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 19 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0027",
+  "number": "PD-0027",
+  "issued_on": "2026-11-20",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 20 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0028",
+  "number": "PD-0028",
+  "issued_on": "2026-11-20",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 20 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0029",
+  "number": "PD-0029",
+  "issued_on": "2026-11-20",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 20 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0030",
+  "number": "PD-0030",
+  "issued_on": "2026-11-21",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 21 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0031",
+  "number": "PD-0031",
+  "issued_on": "2026-11-21",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 21 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0032",
+  "number": "PD-0032",
+  "issued_on": "2026-11-21",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 21 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0033",
+  "number": "PD-0033",
+  "issued_on": "2026-11-21",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 21 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0034",
+  "number": "PD-0034",
+  "issued_on": "2026-11-23",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 23 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0035",
+  "number": "PD-0035",
+  "issued_on": "2026-11-23",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 23 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0036",
+  "number": "PD-0036",
+  "issued_on": "2026-11-23",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 23 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0037",
+  "number": "PD-0037",
+  "issued_on": "2026-11-24",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 24 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0038",
+  "number": "PD-0038",
+  "issued_on": "2026-11-24",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 24 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0039",
+  "number": "PD-0039",
+  "issued_on": "2026-11-24",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 24 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0040",
+  "number": "PD-0040",
+  "issued_on": "2026-11-24",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 24 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0041",
+  "number": "PD-0041",
+  "issued_on": "2026-11-24",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 24 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0042",
+  "number": "PD-0042",
+  "issued_on": "2026-11-24",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 24 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0043",
+  "number": "PD-0043",
+  "issued_on": "2026-11-25",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 25 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0044",
+  "number": "PD-0044",
+  "issued_on": "2026-11-25",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 25 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0045",
+  "number": "PD-0045",
+  "issued_on": "2026-11-25",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 25 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0046",
+  "number": "PD-0046",
+  "issued_on": "2026-11-25",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 25 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0047",
+  "number": "PD-0047",
+  "issued_on": "2026-11-27",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 27 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0048",
+  "number": "PD-0048",
+  "issued_on": "2026-11-27",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 27 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0049",
+  "number": "PD-0049",
+  "issued_on": "2026-11-27",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 27 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0050",
+  "number": "PD-0050",
+  "issued_on": "2026-11-27",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 27 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0051",
+  "number": "PD-0051",
+  "issued_on": "2026-11-27",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 27 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0052",
+  "number": "PD-0052",
+  "issued_on": "2026-11-27",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 27 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0053",
+  "number": "PD-0053",
+  "issued_on": "2026-11-28",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 28 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0054",
+  "number": "PD-0054",
+  "issued_on": "2026-11-28",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 28 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0055",
+  "number": "PD-0055",
+  "issued_on": "2026-11-28",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 28 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0056",
+  "number": "PD-0056",
+  "issued_on": "2026-11-30",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 30 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0057",
+  "number": "PD-0057",
+  "issued_on": "2026-11-30",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 30 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0058",
+  "number": "PD-0058",
+  "issued_on": "2026-11-30",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 30 de noviembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0059",
+  "number": "PD-0059",
+  "issued_on": "2026-11-30",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 30 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0060",
+  "number": "PD-0060",
+  "issued_on": "2026-11-30",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 30 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0061",
+  "number": "PD-0061",
+  "issued_on": "2026-11-30",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 30 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0062",
+  "number": "PD-0062",
+  "issued_on": "2026-11-30",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 30 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0063",
+  "number": "PD-0063",
+  "issued_on": "2026-11-30",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 30 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0064",
+  "number": "PD-0064",
+  "issued_on": "2026-11-30",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 30 de noviembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0065",
+  "number": "PD-0065",
+  "issued_on": "2026-12-01",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 1 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0066",
+  "number": "PD-0066",
+  "issued_on": "2026-12-01",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 1 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0067",
+  "number": "PD-0067",
+  "issued_on": "2026-12-01",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 1 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0068",
+  "number": "PD-0068",
+  "issued_on": "2026-12-01",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 1 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0069",
+  "number": "PD-0069",
+  "issued_on": "2026-12-01",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 1 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0070",
+  "number": "PD-0070",
+  "issued_on": "2026-12-01",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 1 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0071",
+  "number": "PD-0071",
+  "issued_on": "2026-12-02",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 2 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0072",
+  "number": "PD-0072",
+  "issued_on": "2026-12-02",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 2 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0073",
+  "number": "PD-0073",
+  "issued_on": "2026-12-02",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 2 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0074",
+  "number": "PD-0074",
+  "issued_on": "2026-12-02",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 2 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0075",
+  "number": "PD-0075",
+  "issued_on": "2026-12-03",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 3 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0076",
+  "number": "PD-0076",
+  "issued_on": "2026-12-03",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 3 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0077",
+  "number": "PD-0077",
+  "issued_on": "2026-12-03",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 3 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0078",
+  "number": "PD-0078",
+  "issued_on": "2026-12-03",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 3 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0079",
+  "number": "PD-0079",
+  "issued_on": "2026-12-04",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 4 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0080",
+  "number": "PD-0080",
+  "issued_on": "2026-12-04",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 4 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0081",
+  "number": "PD-0081",
+  "issued_on": "2026-12-04",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 4 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0082",
+  "number": "PD-0082",
+  "issued_on": "2026-12-04",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 4 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0083",
+  "number": "PD-0083",
+  "issued_on": "2026-12-08",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 8 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0084",
+  "number": "PD-0084",
+  "issued_on": "2026-12-08",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 8 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0085",
+  "number": "PD-0085",
+  "issued_on": "2026-12-08",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 8 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0086",
+  "number": "PD-0086",
+  "issued_on": "2026-12-08",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 8 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0087",
+  "number": "PD-0087",
+  "issued_on": "2026-12-08",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 8 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0088",
+  "number": "PD-0088",
+  "issued_on": "2026-12-08",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 8 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0089",
+  "number": "PD-0089",
+  "issued_on": "2026-12-09",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 9 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0090",
+  "number": "PD-0090",
+  "issued_on": "2026-12-09",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 9 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0091",
+  "number": "PD-0091",
+  "issued_on": "2026-12-09",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 9 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0092",
+  "number": "PD-0092",
+  "issued_on": "2026-12-10",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 10 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0093",
+  "number": "PD-0093",
+  "issued_on": "2026-12-10",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 10 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0094",
+  "number": "PD-0094",
+  "issued_on": "2026-12-10",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 10 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0095",
+  "number": "PD-0095",
+  "issued_on": "2026-12-10",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 10 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0096",
+  "number": "PD-0096",
+  "issued_on": "2026-12-10",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 10 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0097",
+  "number": "PD-0097",
+  "issued_on": "2026-12-10",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 10 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0098",
+  "number": "PD-0098",
+  "issued_on": "2026-12-12",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 12 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0099",
+  "number": "PD-0099",
+  "issued_on": "2026-12-12",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 12 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0100",
+  "number": "PD-0100",
+  "issued_on": "2026-12-12",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 12 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0101",
+  "number": "PD-0101",
+  "issued_on": "2026-12-12",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 12 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0102",
+  "number": "PD-0102",
+  "issued_on": "2026-12-12",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 12 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0103",
+  "number": "PD-0103",
+  "issued_on": "2026-12-12",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 12 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0104",
+  "number": "PD-0104",
+  "issued_on": "2026-12-12",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 12 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0105",
+  "number": "PD-0105",
+  "issued_on": "2026-12-12",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 12 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0106",
+  "number": "PD-0106",
+  "issued_on": "2026-12-12",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 12 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0107",
+  "number": "PD-0107",
+  "issued_on": "2026-12-12",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 12 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0108",
+  "number": "PD-0108",
+  "issued_on": "2026-12-14",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 14 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0109",
+  "number": "PD-0109",
+  "issued_on": "2026-12-14",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 14 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0110",
+  "number": "PD-0110",
+  "issued_on": "2026-12-14",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 14 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0111",
+  "number": "PD-0111",
+  "issued_on": "2026-12-17",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 17 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0112",
+  "number": "PD-0112",
+  "issued_on": "2026-12-17",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 17 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0113",
+  "number": "PD-0113",
+  "issued_on": "2026-12-17",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 17 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0114",
+  "number": "PD-0114",
+  "issued_on": "2026-12-17",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 17 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0115",
+  "number": "PD-0115",
+  "issued_on": "2026-12-17",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 17 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0116",
+  "number": "PD-0116",
+  "issued_on": "2026-12-17",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 17 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0117",
+  "number": "PD-0117",
+  "issued_on": "2026-12-17",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 17 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0118",
+  "number": "PD-0118",
+  "issued_on": "2026-12-17",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 17 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0119",
+  "number": "PD-0119",
+  "issued_on": "2026-12-17",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 17 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0120",
+  "number": "PD-0120",
+  "issued_on": "2026-12-17",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 17 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0121",
+  "number": "PD-0121",
+  "issued_on": "2026-12-18",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 18 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0122",
+  "number": "PD-0122",
+  "issued_on": "2026-12-18",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 18 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0123",
+  "number": "PD-0123",
+  "issued_on": "2026-12-18",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 18 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0124",
+  "number": "PD-0124",
+  "issued_on": "2026-12-19",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 19 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0125",
+  "number": "PD-0125",
+  "issued_on": "2026-12-19",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 19 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0126",
+  "number": "PD-0126",
+  "issued_on": "2026-12-19",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 19 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0127",
+  "number": "PD-0127",
+  "issued_on": "2026-12-19",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 19 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0128",
+  "number": "PD-0128",
+  "issued_on": "2026-12-19",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 19 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0129",
+  "number": "PD-0129",
+  "issued_on": "2026-12-19",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 19 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0130",
+  "number": "PD-0130",
+  "issued_on": "2026-12-23",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 23 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0131",
+  "number": "PD-0131",
+  "issued_on": "2026-12-23",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 23 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0132",
+  "number": "PD-0132",
+  "issued_on": "2026-12-23",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 23 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0133",
+  "number": "PD-0133",
+  "issued_on": "2026-12-24",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 24 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0134",
+  "number": "PD-0134",
+  "issued_on": "2026-12-24",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 24 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0135",
+  "number": "PD-0135",
+  "issued_on": "2026-12-24",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 24 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0136",
+  "number": "PD-0136",
+  "issued_on": "2026-12-25",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 25 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0137",
+  "number": "PD-0137",
+  "issued_on": "2026-12-25",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 25 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0138",
+  "number": "PD-0138",
+  "issued_on": "2026-12-25",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 25 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0139",
+  "number": "PD-0139",
+  "issued_on": "2026-12-25",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 25 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0140",
+  "number": "PD-0140",
+  "issued_on": "2026-12-25",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 25 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0141",
+  "number": "PD-0141",
+  "issued_on": "2026-12-25",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 25 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0142",
+  "number": "PD-0142",
+  "issued_on": "2026-12-25",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 25 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0143",
+  "number": "PD-0143",
+  "issued_on": "2026-12-25",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 25 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0144",
+  "number": "PD-0144",
+  "issued_on": "2026-12-25",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 25 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0145",
+  "number": "PD-0145",
+  "issued_on": "2026-12-25",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 25 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0146",
+  "number": "PD-0146",
+  "issued_on": "2026-12-25",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 25 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0147",
+  "number": "PD-0147",
+  "issued_on": "2026-12-25",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 25 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0148",
+  "number": "PD-0148",
+  "issued_on": "2026-12-26",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 26 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0149",
+  "number": "PD-0149",
+  "issued_on": "2026-12-26",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 26 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0150",
+  "number": "PD-0150",
+  "issued_on": "2026-12-26",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 26 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0151",
+  "number": "PD-0151",
+  "issued_on": "2026-12-26",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 26 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0152",
+  "number": "PD-0152",
+  "issued_on": "2026-12-26",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 26 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0153",
+  "number": "PD-0153",
+  "issued_on": "2026-12-26",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 26 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0154",
+  "number": "PD-0154",
+  "issued_on": "2026-12-28",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 28 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0155",
+  "number": "PD-0155",
+  "issued_on": "2026-12-28",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 28 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0156",
+  "number": "PD-0156",
+  "issued_on": "2026-12-28",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 28 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0157",
+  "number": "PD-0157",
+  "issued_on": "2026-12-28",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 28 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0158",
+  "number": "PD-0158",
+  "issued_on": "2026-12-28",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 28 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0159",
+  "number": "PD-0159",
+  "issued_on": "2026-12-28",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-01",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 28 de diciembre placa: DEMO-01 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0160",
+  "number": "PD-0160",
+  "issued_on": "2026-12-28",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 28 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0161",
+  "number": "PD-0161",
+  "issued_on": "2026-12-28",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 28 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0162",
+  "number": "PD-0162",
+  "issued_on": "2026-12-28",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 28 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0163",
+  "number": "PD-0163",
+  "issued_on": "2026-12-28",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 28 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0164",
+  "number": "PD-0164",
+  "issued_on": "2026-12-28",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 28 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0165",
+  "number": "PD-0165",
+  "issued_on": "2026-12-28",
+  "supplier": "Peajes Demo",
+  "total": 16100,
+  "plate": "DEMO-02",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE NORTE de el dia 28 de diciembre placa: DEMO-02 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0166",
+  "number": "PD-0166",
+  "issued_on": "2026-12-06",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-09",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE CENTRO de el dia 6 de diciembre placa: DEMO-09 CATEGORIA B2"
+ },
+ {
+  "key": "peaje-ficticio-0167",
+  "number": "PD-0167",
+  "issued_on": "2026-12-06",
+  "supplier": "Peajes Demo",
+  "total": 17400,
+  "plate": "DEMO-09",
+  "gallons": 0,
+  "concept": "SERVICIO PEAJE SUR de el dia 6 de diciembre placa: DEMO-09 CATEGORIA B2"
+ }
+]

@@ -95,3 +95,9 @@ def test_the_payment_date_is_optional_and_cannot_be_before_the_trip():
     assert str(read_sheet([header, [*row(), "20/02/2026"]])[0].pay_date) == "2026-02-20"
     with pytest.raises(SheetError, match="anterior"):
         read_sheet([header, [*row(), "2026-02-01"]])
+
+
+@pytest.mark.parametrize("written, count", [("3", 3), ("", None), ("tres", None)])
+def test_the_number_of_tolls_is_only_informative(written, count):
+    [trip] = read_sheet([*TOP, row(**{"Cant. Peajes": written})])
+    assert trip.toll_count == count

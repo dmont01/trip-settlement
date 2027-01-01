@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from settlement.fuel import Fill
-from settlement.invoices import InvoiceError, fills_with_invoices, read_invoice
+from settlement.invoices import Invoice, InvoiceError, billed_by_vehicle, fills_with_invoices, read_invoice
 
 XML = (Path(__file__).parent.parent / "data/demo/factura-ejemplo.xml").read_text(encoding="utf-8")
 PLATES = ["DEMO-01", "DEMO-02"]
@@ -43,6 +43,14 @@ def test_only_units_known_to_be_gallons_are_added(unit, gallons):
     assert read_invoice(XML.replace("GLL", unit).encode(), PLATES).gallons == gallons
 
 
+@pytest.mark.parametrize("product, gallons", [
+    ("BIOACEM", 10_000), ("Diésel corriente", 10_000), ("Filtro de combustible", 0),
+])
+def test_a_generic_unit_is_gallons_only_when_the_product_is_fuel(product, gallons):
+    xml = XML.replace("GLL", "94").replace("Diésel corriente", product)
+    assert read_invoice(xml.encode(), PLATES).gallons == gallons
+
+
 def test_the_plate_is_found_without_its_dash():
     assert read_invoice(XML.replace("DEMO-01", "demo 01").encode(), PLATES).plate == "DEMO-01"
 
@@ -73,3 +81,21 @@ def test_a_fuel_invoice_already_written_by_hand_is_not_counted_twice():
     by_hand = Fill(date(2026, 12, 28), "DEMO-01", 10_000, 11_050, 110_500, True)
     assert fills_with_invoices([by_hand], [invoice]) == [by_hand]
     assert len(fills_with_invoices([], [invoice])) == 1
+
+
+@pytest.mark.parametrize("product, gallons", [
+    ("BIODIESEL", 10_000), ("ACPM", 10_000), ("GALON VALVODIESEL 25W60", 0), ("Aceite diesel 15W40", 0)])
+def test_engine_oil_is_not_fuel(product, gallons):
+    assert read_invoice(XML.replace("Diésel corriente", product).encode(), PLATES).gallons == gallons
+
+
+def test_the_total_of_each_vehicle_is_split_by_kind():
+    def bill(concept, total, gallons=0, plate="A", day=5):
+        return Invoice(concept, "1", date(2026, 12, day), "S", total, concept, plate, gallons)
+
+    rows = billed_by_vehicle([
+        bill("CORRIENTE", 100, 1_000), bill("SERVICIO PLAZA X", 20), bill("ACEITE", 7), bill("SIN PLACA", 9, plate=""),
+        bill("VIEJA", 50, day=1), bill("FRENOS", 500, plate="B"),
+    ], date(2026, 12, 2), date(2026, 12, 31))
+    assert [row["plate"] for row in rows] == ["B", "A"]
+    assert rows[1] == {"plate": "A", "invoices": 3, "fuel": 100, "tolls": 20, "other": 7, "total": 127}

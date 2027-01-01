@@ -1,5 +1,6 @@
 import shutil
 from dataclasses import replace
+from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
@@ -15,6 +16,7 @@ def restore_data():
     """Updating replaces the data in memory, so put it back after each test."""
     names = ("periods", "records", "mileage", "invoices")
     before = {name: getattr(web_app, name) for name in names}
+    web_app.invoices = []
     yield
     for name, value in before.items():
         setattr(web_app, name, value)
@@ -206,6 +208,15 @@ def test_an_invoice_is_added_once_and_the_demo_is_not_written():
     assert files == {path: path.read_bytes() for path in web_app.source.folder.iterdir()}
 
 
+def test_uploading_an_invoice_again_corrects_how_it_was_read():
+    content = (web_app.source.folder / "factura-ejemplo.xml").read_bytes()
+    send_invoice(content)
+    right = web_app.invoices
+    web_app.invoices = [replace(right[0], gallons=0)]
+    assert send_invoice(content).json()["added"] is False
+    assert web_app.invoices == right
+
+
 def test_wrong_or_foreign_uploads_are_rejected():
     assert send_invoice(b"not an invoice").status_code == 422
     assert send_invoice(b"x", "text/plain").status_code == 415
@@ -241,3 +252,134 @@ def test_other_sections_answer(path):
 
 def test_credits_are_listed():
     assert all(credit["balance"] >= 0 for credit in client.get("/api/credits").json())
+
+
+class NoSession:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *error):
+        pass
+
+
+def scan_with(monkeypatch, tmp_path, files):
+    asked = []
+
+    def find_files(session, start, end):
+        asked.append((str(start), str(end)))
+        yield from files
+
+    monkeypatch.setattr(web_app, "source", replace(web_app.source, demo=False, folder=tmp_path))
+    monkeypatch.setattr(web_app, "_today", lambda: date(2027, 1, 1))
+    monkeypatch.setattr(web_app.gmail, "open_session", lambda folder, account: NoSession())
+    monkeypatch.setattr(web_app.gmail, "find_files", find_files)
+    return asked
+
+
+@pytest.mark.parametrize("query, days", [
+    ("when=today", ("2027-01-01", "2027-01-01")),
+    ("when=yesterday", ("2026-12-31", "2026-12-31")),
+    ("when=day&day=2026-12-05", ("2026-12-05", "2026-12-05")),
+])
+def test_mail_is_searched_on_the_chosen_days(monkeypatch, tmp_path, query, days):
+    asked = scan_with(monkeypatch, tmp_path, [])
+    assert client.post(f"/api/gmail/invoices?{query}").status_code == 200
+    assert asked == [days]
+
+
+def test_mail_invoices_are_added_once_and_the_rest_is_reported(monkeypatch, tmp_path):
+    content = (web_app.source.folder / "factura-ejemplo.xml").read_bytes()
+    file = web_app.gmail.MailFile
+    scan_with(monkeypatch, tmp_path, [file("a.xml", content), file("a2.xml", content), file("fotos.zip", b"PK")])
+    body = client.post("/api/gmail/invoices?when=today").json()
+    assert (body["found"], body["added"], len(body["skipped"])) == (2, 1, 1)
+    assert "fotos.zip" in body["skipped"][0]
+    assert client.post("/api/gmail/invoices?when=today").json()["added"] == 0
+    assert len(client.get("/api/invoices").json()) == 1
+
+
+def test_what_was_read_before_a_problem_is_kept(monkeypatch, tmp_path):
+    content = (web_app.source.folder / "factura-ejemplo.xml").read_bytes()
+    scan_with(monkeypatch, tmp_path, [])
+
+    def breaks(*days):
+        yield web_app.gmail.MailFile("a.xml", content)
+        raise web_app.gmail.GmailError("Se cortó.")
+
+    monkeypatch.setattr(web_app.gmail, "find_files", breaks)
+    response = client.post("/api/gmail/invoices?when=today")
+    assert response.status_code == 502
+    assert "1" in response.json()["detail"][1]
+    assert len(client.get("/api/invoices").json()) == 1
+
+
+def test_a_date_is_needed_for_one_day(monkeypatch, tmp_path):
+    scan_with(monkeypatch, tmp_path, [])
+    assert client.post("/api/gmail/invoices?when=day").status_code == 422
+
+
+def test_the_demo_never_uses_gmail_or_writes_a_sheet():
+    assert client.get("/api/source").json()["gmail"] == []
+    for path in ("gmail/connect", "gmail/invoices?when=today", "invoices/sheet"):
+        assert client.post(f"/api/{path}").status_code == 409
+
+
+def test_the_sheet_button_sends_every_invoice(monkeypatch):
+    sent = []
+    monkeypatch.setattr(web_app, "source", replace(web_app.source, save_to_sheet=lambda i: sent.append(i) or {"invoices": 3, "tolls": 1}))
+    assert client.post("/api/invoices/sheet").json() == {"invoices": 3, "tolls": 1}
+    assert sent == [web_app.invoices]
+
+
+def test_another_website_cannot_press_the_buttons():
+    assert client.post("/api/update", headers={"sec-fetch-site": "cross-site"}).status_code == 403
+    assert client.post("/api/update", headers={"sec-fetch-site": "same-origin"}).status_code == 200
+
+
+def test_tolls_are_compared_without_changing_the_trips():
+    before = last("summary", "month").json()
+    web_app.invoices = web_app.load_invoices(web_app.source.folder)
+    assert last("summary", "month").json() == before
+    body = last("tolls", "month").json()
+    billed = {row["plate"]: row for row in body["vehicles"]}
+    assert billed["DEMO-01"]["difference"] < 0 < billed["DEMO-01"]["passes"]
+    assert (billed["DEMO-09"]["noted"], billed["DEMO-09"]["passes"]) == (0, 2)
+    assert billed["DEMO-03"]["difference"] is None
+    for name in ("noted", "passes", "billed"):
+        assert sum(row[name] for row in body["vehicles"]) == sum(row[name] for row in body["days"])
+
+
+def test_only_the_chosen_account_is_searched(monkeypatch, tmp_path):
+    scan_with(monkeypatch, tmp_path, [])
+    opened = []
+    monkeypatch.setattr(web_app.gmail, "open_session", lambda folder, account: opened.append(account) or NoSession())
+    for name in ("gmail_client.json", "gmail_token.json", "gmail_client_2.json"):
+        (tmp_path / name).write_text("{}")
+    assert client.get("/api/source").json()["gmail"] == ["on", "ready"]
+    for query in ("", "&account=1", "&account=2"):
+        assert client.post(f"/api/gmail/invoices?when=today{query}").status_code == 200
+    assert opened == [1, 1, 2]
+    assert client.post("/api/gmail/invoices?when=today&account=3").status_code == 422
+
+
+def test_invoices_of_a_vehicle_without_trips_get_its_plate(monkeypatch):
+    content = (web_app.source.folder / "factura-ejemplo.xml").read_bytes().replace(b"DEMO-01", b"DEMO-09")
+    send_invoice(content)
+    assert web_app.invoices[0].plate == ""
+    monkeypatch.setattr(web_app, "source", replace(web_app.source, other_plates=("DEMO-09",)))
+    send_invoice(content)
+    assert [i.plate for i in web_app.invoices] == ["DEMO-09"]
+
+
+@pytest.mark.parametrize("query, account", [("", 1), ("?account=1", 1), ("?account=2", 2)])
+def test_each_connect_button_opens_its_own_account(monkeypatch, tmp_path, query, account):
+    scan_with(monkeypatch, tmp_path, [])
+    opened = []
+    monkeypatch.setattr(web_app.gmail, "connect", lambda folder, number: opened.append(number))
+    assert client.post(f"/api/gmail/connect{query}").status_code == 200
+    assert opened == [account]
+
+
+def test_an_account_that_does_not_exist_is_rejected(monkeypatch, tmp_path):
+    scan_with(monkeypatch, tmp_path, [])
+    assert client.post("/api/gmail/connect?account=3").status_code == 422

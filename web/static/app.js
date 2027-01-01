@@ -12,6 +12,7 @@ const VIEWS = {
   month: { name: "mes", previous: "mes anterior", article: "el", that: "ese" },
 };
 
+let connectedAccounts = [];
 let by = "fortnight";
 let periods = [];
 let selected = "";
@@ -226,9 +227,19 @@ async function update() {
 }
 
 async function loadSource() {
-  const { demo, gps, personal } = await getJson("/api/source");
+  const { demo, gps, personal, gmail, invoice_sheet: sheet } = await getJson("/api/source");
   $("source").textContent = demo ? "Datos ficticios de demostración" : "Datos reales · uso interno";
   $("gps").hidden = !gps;
+  $("gmail").hidden = gmail.every((state) => state === "off");
+  gmail.forEach((state, i) => {
+    const button = $(`gmail-connect-${i + 1}`);
+    button.hidden = state === "off";
+    button.textContent = state === "on" ? `Gmail ${i + 1}: conectado` : `Conectar Gmail ${i + 1}`;
+  });
+  connectedAccounts = gmail.flatMap((state, i) => (state === "on" ? [i + 1] : []));
+  $("gmail-which").hidden = connectedAccounts.length < 2;
+  $("gmail-scan").disabled = !connectedAccounts.length;
+  $("invoice-sheet").hidden = !sheet;
   document.querySelector('#nav a[href="#personal"]').hidden = !personal;
 }
 

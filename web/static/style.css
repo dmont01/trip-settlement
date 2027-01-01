@@ -20,8 +20,10 @@ nav a:hover { color: var(--ink); }
 nav a[aria-current] { color: var(--ink); font-weight: 600; border-color: var(--series); }
 .view { display: grid; gap: 16px; min-width: 0; }
 .multiline { white-space: pre-line; }
+#invoice-status:not(:empty) { padding: 12px; border-left: 3px solid var(--series); color: var(--ink); }
 #alert-list { margin: 8px 0 0; padding-left: 20px; }
 input[type="file"] { font: inherit; max-width: 100%; }
+input[type="date"], input[type="month"] { font: inherit; padding: 8px; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 8px; color-scheme: light dark; }
 header { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: end; padding-bottom: 0; }
 h1 { font-size: 28px; margin: 0; }
 h2 { font-size: 17px; margin: 0 0 4px; }
