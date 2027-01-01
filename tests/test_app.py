@@ -13,13 +13,18 @@ client = TestClient(web_app.app)
 @pytest.fixture(autouse=True)
 def restore_data():
     """Updating replaces the data in memory, so put it back after each test."""
-    before = web_app.periods
+    names = ("periods", "records", "mileage", "invoices")
+    before = {name: getattr(web_app, name) for name in names}
     yield
-    web_app.periods = before
+    for name, value in before.items():
+        setattr(web_app, name, value)
 
 
-def test_page_loads():
-    assert client.get("/").status_code == 200
+@pytest.mark.parametrize("path", ["/", "/app.js", "/sections.js", "/style.css"])
+def test_page_loads_and_is_checked_for_changes(path):
+    response = client.get(path)
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-cache"
 
 
 def test_summary_matches_the_trip_detail():
@@ -27,7 +32,7 @@ def test_summary_matches_the_trip_detail():
         base = f"/api/periods/{period['start']}"
         body = client.get(f"{base}/summary").json()
         summary = body["totals"]
-        trips = client.get(f"{base}/trips").json()
+        trips = client.get(f"{base}/trips").json()["trips"]
         complete = [trip for trip in trips if not trip["pending"]]
         assert summary["trips"] == len(complete)
         assert summary["pending"] == len(trips) - len(complete)
@@ -47,7 +52,7 @@ def test_special_trips_show_their_pay_and_the_usual_rate():
     trips = [
         trip
         for period in client.get("/api/periods").json()
-        for trip in client.get(f"/api/periods/{period['start']}/trips").json()
+        for trip in client.get(f"/api/periods/{period['start']}/trips").json()["trips"]
     ]
     special = [trip for trip in trips if trip["special"]]
     assert special
@@ -107,9 +112,9 @@ def test_updating_the_demo_does_not_change_its_files():
 
 
 def test_the_page_can_tell_demo_from_private_data(monkeypatch):
-    assert client.get("/api/source").json() == {"demo": True}
+    assert client.get("/api/source").json()["demo"] is True
     monkeypatch.setattr(web_app, "source", replace(web_app.source, demo=False))
-    assert client.get("/api/source").json() == {"demo": False}
+    assert client.get("/api/source").json()["demo"] is False
 
 
 def test_each_month_is_the_sum_of_its_fortnights():
@@ -126,7 +131,7 @@ def test_month_detail_matches_its_summary():
     [last] = client.get("/api/periods?by=month").json()[-1:]
     base = f"/api/periods/{last['start']}"
     totals = client.get(f"{base}/summary?by=month").json()["totals"]
-    trips = client.get(f"{base}/trips?by=month").json()
+    trips = client.get(f"{base}/trips?by=month").json()["trips"]
     assert totals == {key: last[key] for key in totals}
     assert len(trips) == totals["trips"] + totals["pending"]
 
@@ -143,3 +148,96 @@ def test_summary_compares_with_the_previous_period(by):
     body = client.get(f"/api/periods/{second['start']}/summary?by={by}").json()
     assert body["changes"]["gross"] == round((second["gross"] / first["gross"] - 1) * 100)
     assert body["margin"] == round(second["net"] / second["gross"] * 100)
+
+
+def last(path, by="fortnight"):
+    start = client.get(f"/api/periods?by={by}").json()[-1]["start"]
+    return client.get(f"/api/periods/{start}/{path}{'&' if '?' in path else '?'}by={by}")
+
+
+def test_filtered_totals_are_the_sum_of_their_trips():
+    everything = last("trips", "month").json()
+    plate = everything["options"]["plate"][0]
+    body = last(f"trips?plate={plate}", "month").json()
+    assert 0 < len(body["trips"]) < everything["all"] == body["all"]
+    assert {trip["plate"] for trip in body["trips"]} == {plate}
+    complete = [trip for trip in body["trips"] if not trip["pending"]]
+    assert body["totals"]["net"] == sum(trip["net"] for trip in complete)
+
+
+def test_filters_without_matches_are_empty_not_an_error():
+    body = last("trips?client=nobody").json()
+    assert (body["trips"], body["totals"]["gross"]) == ([], 0)
+
+
+def test_vehicle_expenses_match_the_summary():
+    summary = last("summary", "month").json()
+    vehicles = last("vehicles", "month").json()
+    assert summary["expenses"] == sum(row["expenses"] for row in vehicles["vehicles"]) > 0
+    assert summary["after_expenses"] == summary["totals"]["net"] - summary["expenses"]
+    assert sum(kind["value"] for kind in vehicles["kinds"]) == summary["expenses"]
+
+
+def test_a_late_trip_moves_only_the_payment():
+    days = sorted(web_app.periods)
+    first, second = days[0], days[1]
+    item = next(i for i in web_app.periods[first] if not i.trip.pending)
+    before = [client.get(f"/api/periods/{day}/summary").json() for day in (first, second)]
+    late = replace(item, trip=replace(item.trip, pay_date=second))
+    web_app.periods = web_app.periods | {first: [late if i is item else i for i in web_app.periods[first]]}
+    after = [client.get(f"/api/periods/{day}/summary").json() for day in (first, second)]
+    paid = lambda body: sum(driver["value"] for driver in body["drivers"])
+    assert [body["totals"] for body in after] == [body["totals"] for body in before]
+    assert paid(after[0]) == paid(before[0]) - item.driver_pay
+    assert paid(after[1]) == paid(before[1]) + item.driver_pay
+    assert client.get(f"/api/periods/{second}/drivers").json()["late"] == 1
+
+
+def send_invoice(content, kind="application/octet-stream"):
+    return client.post("/api/invoices", content=content, headers={"content-type": kind})
+
+
+def test_an_invoice_is_added_once_and_the_demo_is_not_written():
+    files = {path: path.read_bytes() for path in web_app.source.folder.iterdir()}
+    content = files[web_app.source.folder / "factura-ejemplo.xml"]
+    assert send_invoice(content).json()["added"] is True
+    assert send_invoice(content).json()["added"] is False
+    assert len(client.get("/api/invoices").json()) == 1
+    assert files == {path: path.read_bytes() for path in web_app.source.folder.iterdir()}
+
+
+def test_wrong_or_foreign_uploads_are_rejected():
+    assert send_invoice(b"not an invoice").status_code == 422
+    assert send_invoice(b"x", "text/plain").status_code == 415
+    assert client.get("/api/invoices").json() == []
+
+
+def test_private_invoices_survive_a_restart(monkeypatch, tmp_path):
+    from web.storage import load_invoices
+    content = (web_app.source.folder / "factura-ejemplo.xml").read_bytes()
+    monkeypatch.setattr(web_app, "source", replace(web_app.source, demo=False, folder=tmp_path))
+    send_invoice(content)
+    assert load_invoices(tmp_path) == web_app.invoices != []
+
+
+def test_the_demo_never_asks_the_gps():
+    assert client.post("/api/mileage").status_code == 409
+
+
+def test_a_wrong_tab_keeps_all_the_previous_data(monkeypatch):
+    before = client.get("/api/periods").json()
+    bad = replace(web_app.source, read_tabs=lambda: {"Créditos": [["otra"]]})
+    monkeypatch.setattr(web_app, "source", bad)
+    response = client.post("/api/update")
+    assert response.status_code == 422
+    assert "Créditos" in response.json()["detail"][0]
+    assert client.get("/api/periods").json() == before
+
+
+@pytest.mark.parametrize("path", ["drivers", "personal"])
+def test_other_sections_answer(path):
+    assert last(path, "month").json()
+
+
+def test_credits_are_listed():
+    assert all(credit["balance"] >= 0 for credit in client.get("/api/credits").json())

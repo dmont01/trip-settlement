@@ -1,8 +1,12 @@
-
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 
+from settlement.table import SheetError, day, parse_rows, read_table, required_money, text
+
 DEFAULT_DRIVER = "*"  # its rates apply to every driver without their own
+RATE_COLUMNS = ["Conductor", "Tarifa", "Desde"]
+EVERYONE = "Todos"  # how the sheet writes the default driver
 
 
 @dataclass(frozen=True)
@@ -58,3 +62,24 @@ def rate_for(
     )
 
     return latest_rate.amount
+
+
+def read_rates(rows: Iterable[list]) -> list[DriverRate]:
+    """Read the rates written in the spreadsheet."""
+    def parse(cells: dict[str, str]) -> DriverRate:
+        name = text(cells, "Conductor")
+        return DriverRate(
+            DEFAULT_DRIVER if name == EVERYONE else name,
+            required_money(cells, "Tarifa"), day(cells, "Desde"))
+
+    rates = parse_rows(read_table(rows, RATE_COLUMNS, ["Conductor", "Tarifa"]), parse)
+    keys = [(rate.driver_id, rate.valid_from) for rate in rates]
+    if len(keys) != len(set(keys)):
+        raise SheetError(["hay dos tarifas del mismo conductor con la misma fecha"])
+    return rates
+
+
+def merge_rates(base: Iterable[DriverRate], newer: Iterable[DriverRate]) -> list[DriverRate]:
+    """Add the newer rates. One with the same driver and date replaces the base one."""
+    merged = {(rate.driver_id, rate.valid_from): rate for rate in [*base, *newer]}
+    return list(merged.values())

@@ -29,6 +29,7 @@ class Trip:
     tolls: int | None
     loading: int | None
     driver_pay: int | None = None  # pay recorded for this trip, if any
+    pay_date: date | None = None  # day it is paid, if not in its own fortnight
 
     @property
     def pending(self) -> bool:
@@ -68,6 +69,7 @@ def load_trips(path: Path) -> list[Trip]:
                     tolls=_optional_amount(row["tolls"]),
                     loading=_optional_amount(row["loading"]),
                     driver_pay=_optional_amount(row.get("driver_pay", "")),
+                    pay_date=date.fromisoformat(row["pay_date"]) if row.get("pay_date") else None,
                 )
                 if trip.trip_id in seen_ids:
                     raise ValueError(f"duplicate trip id {trip.trip_id}")

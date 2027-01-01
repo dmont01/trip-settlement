@@ -14,7 +14,6 @@ const VIEWS = {
 
 let by = "fortnight";
 let periods = [];
-let trips = [];
 let selected = "";
 
 // textContent, never innerHTML: names in the data cannot inject code into the page.
@@ -62,7 +61,7 @@ function change(percent, higherIsBetter) {
 
 const pendingText = (count) => `${count} ${count === 1 ? "pendiente" : "pendientes"}`;
 
-function renderTiles({ totals: now, margin, changes }) {
+function renderTiles({ totals: now, margin, changes, expenses, after_expenses }) {
   const label = (key, name) => {
     if (key === "net") return `${name} · margen ${margin} %`;
     if (key === "trips" && now.pending) return `${name} · ${pendingText(now.pending)}`;
@@ -79,7 +78,11 @@ function renderTiles({ totals: now, margin, changes }) {
       el("span", { className: "muted", textContent: label(key, name) }),
       el("strong", { textContent: value }),
       // More trips usually means more fuel, so a cost change is shown without judging it.
-      change(changes[key], key === "costs" ? null : higherIsBetter))));
+      change(changes[key], key === "costs" ? null : higherIsBetter))),
+    el("div", { className: "tile" },
+      el("span", { className: "muted", textContent: "Después de gastos de vehículos" }),
+      el("strong", { textContent: money.format(after_expenses) }),
+      el("span", { className: "muted", textContent: `Gastos pagados: ${money.format(expenses)}` })));
 }
 
 // Narrow columns put the month on a second line so labels never overlap.
@@ -133,56 +136,10 @@ function renderBars(id, rows, filter) {
     if (filter) {
       bar.type = "button";
       addTip(bar, `${row.trips} viajes\nClic para ver el detalle`);
-      bar.addEventListener("click", () => {
-        clearFilters();
-        $(FILTERS[filter]).value = row.name;
-        renderRows();
-        $("detail").open = true;
-        $("detail").scrollIntoView({ block: "start" });
-      });
+      bar.addEventListener("click", () => showTrips(filter, row.name));
     }
     return bar;
   }));
-}
-
-function clearFilters() {
-  for (const id of Object.values(FILTERS)) $(id).value = "";
-}
-
-function fillFilters() {
-  for (const [key, id] of Object.entries(FILTERS)) {
-    const names = [...new Set(trips.map((trip) => trip[key]))].sort((a, b) => a.localeCompare(b, "es"));
-    $(id).replaceChildren(new Option("Todos", ""), ...names.map((name) => new Option(name, name)));
-  }
-}
-
-function specialBadge(trip) {
-  const pay = `Pago ${money.format(trip.driver_pay)} · tarifa habitual ${money.format(trip.rate)}`;
-  const badge = el("span", { className: "badge", textContent: "Especial" },
-    el("span", { className: "sr-only", textContent: `. ${pay}` }));
-  addTip(badge, pay.replace(" · ", "\n"));
-  return badge;
-}
-
-function renderRows() {
-  const rows = trips.filter((trip) =>
-    Object.entries(FILTERS).every(([key, id]) => !$(id).value || trip[key] === $(id).value));
-  // A pending trip has unknown amounts (null), so it is shown but not added up.
-  const complete = rows.filter((trip) => !trip.pending);
-  const pending = rows.length - complete.length;
-  const special = rows.filter((trip) => trip.special).length;
-  const amount = (value) => el("td", { className: "num", textContent: value === null ? "—" : money.format(value) });
-  const sum = (key) => complete.reduce((total, trip) => total + trip[key], 0);
-  $("count").textContent = `${rows.length} de ${trips.length} viajes`
-    + (special ? ` · ${special} con pago especial` : "")
-    + (pending ? ` · ${pendingText(pending)}, sin sumar en los totales` : "");
-  $("rows").replaceChildren(...rows.map((trip) => el("tr", {},
-    el("td", {}, trip.id, ...(trip.special ? [specialBadge(trip)] : [])),
-    ...["date", "plate", "driver", "client", "route"].map((key) => el("td", { textContent: trip[key] })),
-    amount(trip.gross), amount(trip.costs),
-    trip.pending ? el("td", { className: "num muted", textContent: "Pendiente" }) : amount(trip.net))));
-  $("foot").replaceChildren(el("tr", {}, el("td", { colSpan: 6, textContent: "Total antes de almuerzos" }),
-    amount(sum("gross")), amount(sum("costs")), amount(sum("net"))));
 }
 
 async function select(start) {
@@ -191,12 +148,8 @@ async function select(start) {
   $("period").value = start;
   $("tip").hidden = true;
   try {
-    const [summary, list] = await Promise.all([
-      getJson(`/api/periods/${start}/summary?by=${view}`),
-      getJson(`/api/periods/${start}/trips?by=${view}`),
-    ]);
+    const summary = await getJson(`/api/periods/${start}/summary?by=${view}`);
     if (selected !== start || by !== view) return; // A newer selection already replaced this one.
-    trips = list;
     renderTiles(summary);
     renderTrend();
     const costs = Object.entries(summary.costs).map(([key, value]) => ({ name: COST_NAMES[key], value }));
@@ -204,9 +157,9 @@ async function select(start) {
     renderBars("drivers", summary.drivers, "driver");
     renderBars("vehicles", summary.vehicles, "plate");
     renderBars("clients", summary.clients, "client");
-    fillFilters();
-    renderRows();
+    renderClients(summary.clients);
     $("error").hidden = true;
+    await showSection();
   } catch (error) {
     showError(error);
   }
@@ -259,6 +212,7 @@ async function update() {
       $("error").hidden = false;
       return;
     }
+    await loadSource();
     if (await loadPeriods($("by").value)) await select(periods.at(-1).start);
     const time = new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
     $("status").textContent = `Actualizado a las ${time}: ${result.trips} viajes · nuevos: ${result.added} · pendientes: ${result.pending}`;
@@ -271,17 +225,22 @@ async function update() {
   }
 }
 
-async function init() {
-  const { demo } = await getJson("/api/source");
+async function loadSource() {
+  const { demo, gps, personal } = await getJson("/api/source");
   $("source").textContent = demo ? "Datos ficticios de demostración" : "Datos reales · uso interno";
+  $("gps").hidden = !gps;
+  document.querySelector('#nav a[href="#personal"]').hidden = !personal;
+}
+
+async function init() {
+  await loadSource();
   $("by").value = by; // Browsers may restore the previous choice after a reload.
   await loadPeriods();
   $("update").addEventListener("click", update);
   $("by").addEventListener("change", changeView);
   $("period").addEventListener("change", (event) => select(event.target.value));
-  for (const id of Object.values(FILTERS)) $(id).addEventListener("change", renderRows);
-  $("clear").addEventListener("click", () => { clearFilters(); renderRows(); });
-  addEventListener("resize", () => { if (periods.length) renderTrend(); });
+  startSections();
+  addEventListener("resize", () => { if (periods.length && !$("s-resumen").hidden) renderTrend(); });
   if (!periods.length) {
     $("status").textContent = "Todavía no hay viajes. Pulsa «Actualizar datos» para leer la hoja.";
     $("status").hidden = false;
@@ -290,4 +249,5 @@ async function init() {
   await select(periods.at(-1).start);
 }
 
-init().catch(showError);
+// sections.js is loaded after this file, so wait until both are ready.
+addEventListener("DOMContentLoaded", () => init().catch(showError));

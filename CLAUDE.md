@@ -10,7 +10,7 @@ Todos los datos son ficticios.
 
 FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
 
-`data/demo/*.csv` → `settlement/` (validar y calcular) → `web/app.py` (API JSON) → `web/static/` (pantalla)
+`data/demo/` → `settlement/` (validar y calcular) → `web/app.py` (API JSON) → `web/static/` (pantalla)
 
 - `settlement/periods.py`: quincena (1–15 y 16–fin de mes) o mes de una fecha.
 - `settlement/rates.py`: tarifa del conductor vigente en la fecha del viaje. `*` es
@@ -24,10 +24,27 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
   Usa el pago anotado en el viaje (`driver_pay`) y, si está vacío, la tarifa.
   Un pago distinto de la tarifa marca el viaje como especial. Resta un almuerzo
   por conductor y día trabajado; no se reparte entre viajes, vehículos ni clientes.
+- `settlement/table.py`: lectura común de tablas de la hoja; reúne todos los errores.
+- `settlement/records.py`: las demás pestañas (todas opcionales) y las columnas que
+  se conservan. La cédula y el teléfono nunca se guardan. Usa `expenses.py`,
+  `fuel.py`, `credits.py`, `documents.py` y `personal.py`.
+  Un gasto cuenta completo el día en que se paga. Las cuotas de los créditos no se
+  restan, para no contar dos veces la compra. Lo familiar nunca se suma a la empresa.
+- `settlement/fleet.py`: resultado, kilómetros y consumo por vehículo. Un día sin
+  dato del GPS no es cero: el consumo queda sin calcular.
+- `settlement/invoices.py`: lee facturas electrónicas (.zip o .xml). No son gastos
+  por sí solas; las de combustible cuentan como tanqueo si no estaban anotadas.
+- Viaje pagado tarde (`Fecha Pago`): solo el pago cambia de quincena; el ingreso y la
+  utilidad siguen en la fecha del viaje.
 - `web/app.py`: rutas `/api/periods...`, por quincena o por mes
   (`?by=month`). Al iniciar carga `trips.csv`; si es inválido, la app no arranca.
   `POST /api/update` (botón «Actualizar datos») lee la
   hoja y reemplaza los datos en memoria; si hay errores, conserva los anteriores.
+- `web/gps.py`: kilómetros diarios del GPS, solo al pulsar su botón. La API también da
+  órdenes a los camiones: aquí solo se permite entrar y leer kilómetros.
+- `web/storage.py`: lo que se guarda en `data/private/`. La demo nunca se escribe.
+- `web/static/`: `app.js` (períodos y resumen) y `sections.js` (las demás secciones).
+  La pantalla no calcula: pide los totales al servidor.
 - `web/source.py`: origen de los datos. Por defecto, la demo (`data/demo/sheet.csv`).
   Con `TRIP_DATA=private`, Google Sheets en solo lectura, con la configuración de
   `data/private/` (ignorada por Git). Pasos en `docs/google-sheets.md`.
