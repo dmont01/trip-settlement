@@ -2,7 +2,7 @@
 
 import json
 from dataclasses import asdict
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from settlement.invoices import Invoice
@@ -21,6 +21,17 @@ def save_tabs(folder: Path, tabs: dict[str, list[list[str]]]) -> None:
 
 def save_invoices(folder: Path, invoices: list[Invoice]) -> None:
     _write(folder / "invoices.json", [asdict(invoice) for invoice in invoices])
+
+
+def load_mail_checks(folder: Path) -> dict[str, dict[str, str]]:
+    """For each Gmail account, when it was last searched and the day of mail it read."""
+    path = folder / "mail_checks.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def save_mail_check(folder: Path, account: int, at: datetime, day: date) -> None:
+    check = {"at": at.isoformat(timespec="seconds"), "day": day.isoformat()}
+    _write(folder / "mail_checks.json", load_mail_checks(folder) | {str(account): check})
 
 
 def load_invoices(folder: Path) -> list[Invoice]:

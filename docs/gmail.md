@@ -38,6 +38,9 @@ Google permite leer unos 75 correos con factura por minuto. Si un mes tiene más
 espera y continúa sola. Un mes se lee día por día y cada día queda guardado: si cierras
 la página, vuelve a buscar y se completa lo que falta.
 
+Debajo de los botones se ve cuándo fue la última búsqueda completa de cada cuenta y qué
+día de correos leyó. La app nunca busca sola: solo cuando pulsas el botón.
+
 `gmail_client.json` y `gmail_token.json` son como contraseñas: no se envían ni se suben.
 Para retirar el permiso, entra en <https://myaccount.google.com/connections> y borra
 `data/private/gmail_token.json`.

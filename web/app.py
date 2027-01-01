@@ -37,7 +37,7 @@ from settlement.tolls import compare_tolls, read_tolls
 from settlement.trips import Trip, load_rates, load_trips, save_trips
 from web import gmail, gps
 from web.source import Source, SourceError, load_source, saved_tabs
-from web.storage import load_invoices, save_invoices, save_tabs
+from web.storage import load_invoices, load_mail_checks, save_invoices, save_mail_check, save_tabs
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_UPLOAD = 10_000_000  # bytes of one invoice file
@@ -84,8 +84,12 @@ invoices = load_invoices(source.folder)
 Grouping = Literal["fortnight", "month"]
 
 
+def _now() -> datetime:
+    return datetime.now(gps.COLOMBIA)
+
+
 def _today() -> date:
-    return datetime.now(gps.COLOMBIA).date()
+    return _now().date()
 
 
 def _all_trips() -> list[SettledTrip]:
@@ -124,6 +128,7 @@ def data_source() -> dict:
         "gps": not source.demo and (source.folder / "gps.json").exists(),
         "personal": bool(records.movements),
         "gmail": [] if source.demo else [gmail.state(source.folder, n) for n in gmail.ACCOUNTS],
+        "mail_checks": {} if source.demo else load_mail_checks(source.folder),
         "invoice_sheet": source.save_to_sheet is not None,
     }
 
@@ -361,7 +366,9 @@ def scan_gmail(when: Literal["today", "yesterday", "day"], account: Account = 1,
         # What was read is good: keep it, and searching again completes the rest.
         kept = f"Facturas nuevas antes del problema: {_keep(found)}."
         raise HTTPException(status_code=502, detail=[str(error), kept]) from error
-    return {"day": day, "found": len(found), "added": _keep(found), "skipped": skipped}
+    added = _keep(found)
+    save_mail_check(source.folder, account, _now(), day)  # only a search that finished counts
+    return {"day": day, "found": len(found), "added": added, "skipped": skipped}
 
 
 @app.post("/api/invoices/sheet")

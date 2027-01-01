@@ -1,6 +1,6 @@
 import shutil
 from dataclasses import replace
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -313,13 +313,35 @@ def test_what_was_read_before_a_problem_is_kept(monkeypatch, tmp_path):
     assert len(client.get("/api/invoices").json()) == 1
 
 
+def test_the_last_finished_search_of_each_account_is_shown(monkeypatch, tmp_path):
+    scan_with(monkeypatch, tmp_path, [])
+    now = datetime(2027, 1, 1, 15, 30, tzinfo=web_app.gps.COLOMBIA)
+    monkeypatch.setattr(web_app, "_now", lambda: now)
+    assert client.get("/api/source").json()["mail_checks"] == {}
+    client.post("/api/gmail/invoices?when=today")
+    client.post("/api/gmail/invoices?when=yesterday&account=2")
+    expected = {"1": {"at": "2027-01-01T15:30:00-05:00", "day": "2027-01-01"},
+                "2": {"at": "2027-01-01T15:30:00-05:00", "day": "2026-12-31"}}
+    assert client.get("/api/source").json()["mail_checks"] == expected
+
+    def fails(*args):
+        raise web_app.gmail.GmailError("Se cortó.")
+        yield
+
+    monkeypatch.setattr(web_app, "_now", lambda: now.replace(hour=18))
+    monkeypatch.setattr(web_app.gmail, "find_files", fails)
+    assert client.post("/api/gmail/invoices?when=today").status_code == 502
+    assert client.get("/api/source").json()["mail_checks"] == expected
+
+
 def test_a_date_is_needed_for_one_day(monkeypatch, tmp_path):
     scan_with(monkeypatch, tmp_path, [])
     assert client.post("/api/gmail/invoices?when=day").status_code == 422
 
 
 def test_the_demo_never_uses_gmail_or_writes_a_sheet():
-    assert client.get("/api/source").json()["gmail"] == []
+    body = client.get("/api/source").json()
+    assert (body["gmail"], body["mail_checks"]) == ([], {})
     for path in ("gmail/connect", "gmail/invoices?when=today", "invoices/sheet"):
         assert client.post(f"/api/{path}").status_code == 409
 

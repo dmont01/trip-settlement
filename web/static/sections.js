@@ -310,6 +310,7 @@ async function scanGmail() {
   $("invoice-status").textContent = [...problem, ...summary(), ...hint,
     ...(skipped.length ? ["Archivos que no se añadieron:", ...skipped] : [])].join("\n");
   button.disabled = false;
+  await loadSource(); // shows when each account was last searched
   await loadInvoices();
 }
 
