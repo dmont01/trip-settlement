@@ -57,3 +57,44 @@ $env:TRIP_DATA="demo"; .venv\Scripts\python -m uvicorn web.app:app
 ```
 
 La app no tiene inicio de sesión: con datos reales, úsala solo en tu equipo.
+
+## 4. Otras pestañas (opcionales)
+
+La app busca estas pestañas por su nombre y las columnas por su título. Si una no
+existe, esa parte queda vacía. Si una fila está mal, no cambia nada y se indica cuál.
+
+| Pestaña | Columnas |
+|---|---|
+| `Gastos Vehículos` | Fecha Pago, Placa, Tipo, Descripción, Proveedor, Valor, Estado (Pagado o Pendiente), Factura |
+| `Control Combustible` | Fecha, Placa, Galones, Precio / Galón, Valor Tanqueado y, opcional, Tanque Lleno (Sí) |
+| `Créditos` | N° Crédito, Fecha, Entidad, Concepto, Placa, Valor Financiado, N° Cuotas, Valor Cuota, Primer Vencimiento |
+| `Pagos Créditos` | Fecha Pago, N° Crédito, Valor Pagado |
+| `Vehículos` | Placa, Vencimiento SOAT, Vencimiento Tecnicomecánica, Estado |
+| `Conductores` | Nombre Conductor, Vencimiento ARL |
+| `Tarifas` | Conductor (o «Todos»), Tarifa, Desde |
+| `Familia y Personal` | Fecha, Grupo (Familia o Personal), Persona, Concepto, Valor |
+
+En la pestaña de viajes, la columna opcional `Fecha Pago` sirve para un viaje que se
+registró tarde: solo el pago al conductor pasa a esa quincena.
+
+Una tarifa nueva se añade en otra fila con su fecha; los viajes anteriores no cambian.
+
+## 5. Kilómetros del GPS (opcional)
+
+Con `data/private/gps.json`, la sección «Vehículos» muestra el botón **Traer
+kilómetros del GPS**. Solo pide los días terminados que faltan. Cada camión lleva su
+propia cuenta, y `plate` debe ser la placa como está en la hoja:
+
+```json
+{
+  "host": "DIRECCION_DE_LA_API",
+  "trucks": {
+    "camion-1": { "account": "CUENTA", "secret_key": "CLAVE", "imei": "IMEI", "plate": "PLACA" }
+  }
+}
+```
+
+## 6. Facturas electrónicas (opcional)
+
+En «Facturas», elige los archivos `.zip` o `.xml` que llegan al correo. Se guardan solo
+en `data/private/invoices.json` y cada factura se añade una sola vez.
