@@ -334,6 +334,19 @@ def test_the_last_finished_search_of_each_account_is_shown(monkeypatch, tmp_path
     assert client.get("/api/source").json()["mail_checks"] == expected
 
 
+def test_the_logo_is_only_shown_with_private_data(monkeypatch, tmp_path):
+    (tmp_path / "logo.png").write_bytes(b"png")
+    monkeypatch.setattr(web_app, "source", replace(web_app.source, folder=tmp_path))
+    assert client.get("/api/source").json()["logo"] is False
+    assert client.get("/api/logo").status_code == 404
+    monkeypatch.setattr(web_app, "source", replace(web_app.source, demo=False))
+    assert client.get("/api/source").json()["logo"] is True
+    assert client.get("/api/logo").content == b"png"
+    (tmp_path / "logo.png").unlink()
+    assert client.get("/api/source").json()["logo"] is False
+    assert client.get("/api/logo").status_code == 404
+
+
 def test_a_date_is_needed_for_one_day(monkeypatch, tmp_path):
     scan_with(monkeypatch, tmp_path, [])
     assert client.post("/api/gmail/invoices?when=day").status_code == 422

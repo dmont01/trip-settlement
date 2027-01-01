@@ -51,6 +51,7 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
 - `web/storage.py`: lo que se guarda en `data/private/`. La demo nunca se escribe.
 - `web/static/`: `app.js` (períodos y resumen) y `sections.js` (las demás secciones).
   La pantalla no calcula: pide los totales al servidor.
+- Logo: `data/private/logo.png`, opcional y solo con datos reales. La demo nunca lo muestra.
 - `web/source.py`: origen de los datos. Por defecto, la demo (`data/demo/sheet.csv`).
   Con `TRIP_DATA=private`, Google Sheets en solo lectura, con la configuración de
   `data/private/` (ignorada por Git). Pasos en `docs/google-sheets.md`.

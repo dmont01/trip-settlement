@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from settlement.credits import credit_statuses
@@ -120,11 +120,24 @@ def _documents(documents) -> list[dict]:
     return [{**asdict(d), "status": d.status(today)} for d in documents]
 
 
+def _has_logo() -> bool:
+    """The logo names the company, so the public demo never shows it."""
+    return not source.demo and (source.folder / "logo.png").exists()
+
+
+@app.get("/api/logo")
+def logo() -> FileResponse:
+    if not _has_logo():
+        raise HTTPException(status_code=404, detail="No logo")
+    return FileResponse(source.folder / "logo.png", media_type="image/png", headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/api/source")
 def data_source() -> dict:
     """What the page can show. Personal movements appear only if the tab exists."""
     return {
         "demo": source.demo,
+        "logo": _has_logo(),
         "gps": not source.demo and (source.folder / "gps.json").exists(),
         "personal": bool(records.movements),
         "gmail": [] if source.demo else [gmail.state(source.folder, n) for n in gmail.ACCOUNTS],
