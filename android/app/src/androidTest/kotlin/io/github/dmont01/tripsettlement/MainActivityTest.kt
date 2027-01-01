@@ -11,7 +11,8 @@ class MainActivityTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun theAppOpensAndShowsItsName() {
-        compose.onNodeWithText("Trip Settlement").assertIsDisplayed()
+    fun theAppOpensOnTheSummaryAndSaysTheDataIsInvented() {
+        compose.onNodeWithText("Resultado de viajes").assertIsDisplayed()
+        compose.onNodeWithText("Datos inventados").assertIsDisplayed()
     }
 }

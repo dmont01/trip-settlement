@@ -31,6 +31,9 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.compose.material3)
 
+    debugImplementation(libs.compose.ui.test.manifest) // an empty screen for the tests
+    testImplementation(libs.junit)
+
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.test.runner)

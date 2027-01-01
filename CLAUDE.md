@@ -63,6 +63,8 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
 - `android/`: app de Android (Kotlin y Jetpack Compose, desde Android 9). Solo consulta y no
   calcula: los totales los da el servidor. En los emuladores, solo datos demo. Nunca lleva
   el logo, direcciones ni claves. `android/local.properties` (ruta del SDK) no se sube.
+  `Summary.kt` (datos), `Format.kt` (textos), `SummaryScreen.kt` (pantalla) y `Theme.kt`
+  (los colores de `web/static/style.css`: cambiar ambos juntos).
 
 ## Comandos
 
@@ -81,6 +83,7 @@ App de Android, desde `android/`, con un emulador o celular conectado:
 ```powershell
 $env:JAVA_HOME = "D:\Android\jbr"                            # el Java de Android Studio
 .\gradlew installDebug                                      # instalar la app
+.\gradlew testDebugUnitTest                                 # pruebas sin dispositivo
 .\gradlew connectedDebugAndroidTest                         # pruebas en el dispositivo
 .\gradlew lintDebug                                         # revisar el código
 .\gradlew --stop                                            # no dejar Gradle encendido
