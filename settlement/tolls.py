@@ -9,14 +9,14 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 
-from settlement.invoices import Invoice
+from settlement.invoices import TOLL, Invoice
 from settlement.summary import SettledTrip
 
 MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
           "septiembre", "octubre", "noviembre", "diciembre"]
 # «SERVICIO PEAJE CERRITO de el dia 3 de noviembre placa: ABC123 CATEGORIA B2»
 PASS = re.compile(
-    r"SERVICIO PEAJE (?P<booth>.+?) de[l ]*(?:el )?d[ií]a (?P<day>\d{1,2}) de (?P<month>\w+) "
+    r"SERVICIO (?:PEAJE )?(?P<booth>.+?) de[l ]*(?:el )?d[ií]a (?P<day>\d{1,2}) de (?P<month>\w+) "
     r"placa: ?(?P<plate>[\w-]+)(?: CATEGORIA (?P<category>\w+))?", re.I)
 
 
@@ -55,7 +55,7 @@ def read_tolls(invoices: Iterable[Invoice]) -> tuple[list[Toll], list[Invoice]]:
         toll = _toll(invoice)
         if toll:
             tolls.append(toll)
-        elif re.search(r"\bpeajes?\b", invoice.concept, re.I):
+        elif TOLL.search(invoice.concept):
             unread.append(invoice)
     return sorted(tolls, key=lambda t: (t.day, t.plate, t.number)), unread
 

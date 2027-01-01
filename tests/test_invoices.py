@@ -83,12 +83,18 @@ def test_a_fuel_invoice_already_written_by_hand_is_not_counted_twice():
     assert len(fills_with_invoices([], [invoice])) == 1
 
 
+@pytest.mark.parametrize("product, gallons", [
+    ("BIODIESEL", 10_000), ("ACPM", 10_000), ("GALON VALVODIESEL 25W60", 0), ("Aceite diesel 15W40", 0)])
+def test_engine_oil_is_not_fuel(product, gallons):
+    assert read_invoice(XML.replace("Diésel corriente", product).encode(), PLATES).gallons == gallons
+
+
 def test_the_total_of_each_vehicle_is_split_by_kind():
     def bill(concept, total, gallons=0, plate="A", day=5):
         return Invoice(concept, "1", date(2026, 12, day), "S", total, concept, plate, gallons)
 
     rows = billed_by_vehicle([
-        bill("CORRIENTE", 100, 1_000), bill("SERVICIO PEAJE X", 20), bill("ACEITE", 7), bill("SIN PLACA", 9, plate=""),
+        bill("CORRIENTE", 100, 1_000), bill("SERVICIO PLAZA X", 20), bill("ACEITE", 7), bill("SIN PLACA", 9, plate=""),
         bill("VIEJA", 50, day=1), bill("FRENOS", 500, plate="B"),
     ], date(2026, 12, 2), date(2026, 12, 31))
     assert [row["plate"] for row in rows] == ["B", "A"]

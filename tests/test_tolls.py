@@ -45,6 +45,11 @@ def test_a_toll_that_is_not_understood_is_reported(concept):
     assert (tolls, len(unread)) == ([], 1)
 
 
+def test_a_toll_called_plaza_is_also_a_toll():
+    [toll], _ = read_tolls([invoice(concept="SERVICIO PLAZA NORTE de el dia 3 de diciembre placa: AAA111 CATEGORIA A")])
+    assert (toll.booth, toll.plate) == ("PLAZA NORTE", "AAA111")
+
+
 def test_other_invoices_are_ignored():
     assert read_tolls([invoice(concept="DIESEL")]) == ([], [])
 
