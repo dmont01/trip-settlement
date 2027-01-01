@@ -226,8 +226,14 @@ async function update() {
   }
 }
 
+function describeMailCheck(account, check) {
+  if (!check) return `Gmail ${account}: última actualización sin registrar. Aparecerá con la próxima búsqueda.`;
+  const at = new Date(check.at).toLocaleString("es-CO", { dateStyle: "long", timeStyle: "short", timeZone: "America/Bogota" });
+  return `Gmail ${account}: última actualización el ${at} · último día de correos leído: ${check.day}`;
+}
+
 async function loadSource() {
-  const { demo, gps, personal, gmail, invoice_sheet: sheet } = await getJson("/api/source");
+  const { demo, gps, personal, gmail, mail_checks: checks, invoice_sheet: sheet } = await getJson("/api/source");
   $("source").textContent = demo ? "Datos ficticios de demostración" : "Datos reales · uso interno";
   $("gps").hidden = !gps;
   $("gmail").hidden = gmail.every((state) => state === "off");
@@ -237,6 +243,8 @@ async function loadSource() {
     button.textContent = state === "on" ? `Gmail ${i + 1}: conectado` : `Conectar Gmail ${i + 1}`;
   });
   connectedAccounts = gmail.flatMap((state, i) => (state === "on" ? [i + 1] : []));
+  $("mail-checks").hidden = !connectedAccounts.length;
+  $("mail-checks").textContent = connectedAccounts.map((account) => describeMailCheck(account, checks[account])).join("\n");
   $("gmail-which").hidden = connectedAccounts.length < 2;
   $("gmail-scan").disabled = !connectedAccounts.length;
   $("invoice-sheet").hidden = !sheet;
