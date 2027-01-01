@@ -19,7 +19,7 @@ from settlement.fuel import Fill
 MAX_XML = 5_000_000  # bytes once unzipped; a real invoice is far smaller
 CAC = "{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}"
 CBC = "{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}"
-US_GALLON = "GLL"
+GALLONS = {"GLL", "1G"}  # the standard code and the one a fuel supplier uses
 FUEL = re.compile(r"acpm|di[eé]sel|gasolina|combustible", re.I)
 
 
@@ -55,7 +55,8 @@ def _xml_in(content: bytes) -> bytes:
 
 
 def _parse(content: bytes | str) -> ElementTree.Element:
-    data = content.encode() if isinstance(content, str) else content
+    # Spaces before the XML are harmless, but the parser rejects them.
+    data = (content.encode() if isinstance(content, str) else content).strip()
     # A DTD can make a tiny file expand without limit. Invoices never have one.
     if len(data) > MAX_XML or b"<!DOCTYPE" in data or b"<!ENTITY" in data or b"\0" in data:
         raise InvoiceError("el XML no es válido")
@@ -105,7 +106,7 @@ def read_invoice(content: bytes, plates: Iterable[str]) -> Invoice:
         detail = " ".join((line.findtext(f"{CAC}Item/{CBC}Description") or "").split())
         details.append(detail)
         quantity = line.find(f"{CBC}InvoicedQuantity")
-        if quantity is not None and quantity.get("unitCode") == US_GALLON and FUEL.search(detail):
+        if quantity is not None and quantity.get("unitCode") in GALLONS and FUEL.search(detail):
             gallons += _decimal(quantity.text)
     try:
         issued_on = date.fromisoformat(find(f"{CBC}IssueDate"))
