@@ -119,7 +119,7 @@ async function loadVehicles() {
       plate, `${c.start} y ${c.end}`, num(c.missing_days ? "—" : c.km.toLocaleString("es-CO")), num(c.gallons.toLocaleString("es-CO")),
       num(c.km_per_gallon === null ? "—" : c.km_per_gallon.toLocaleString("es-CO")),
       c.missing_days ? `Faltan ${c.missing_days} días de GPS` : c.exact ? "Entre tanques llenos" : "Aproximado"]),
-    { empty: "Hacen falta al menos dos tanqueos de un vehículo" });
+    { empty: "Hacen falta al menos dos tanqueos de un vehículo con 15 días o menos entre ellos" });
   if (data.doubtful_fills.length) {
     $("consumption").append(warn(`Revisa ${data.doubtful_fills.length} tanqueos: galones × precio no da el valor pagado. `
       + data.doubtful_fills.map((f) => `${f.plate} ${f.filled_on}`).join(", ")));

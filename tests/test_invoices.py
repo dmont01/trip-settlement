@@ -43,6 +43,14 @@ def test_only_units_known_to_be_gallons_are_added(unit, gallons):
     assert read_invoice(XML.replace("GLL", unit).encode(), PLATES).gallons == gallons
 
 
+@pytest.mark.parametrize("product, gallons", [
+    ("BIOACEM", 10_000), ("Diésel corriente", 10_000), ("Filtro de combustible", 0),
+])
+def test_a_generic_unit_is_gallons_only_when_the_product_is_fuel(product, gallons):
+    xml = XML.replace("GLL", "94").replace("Diésel corriente", product)
+    assert read_invoice(xml.encode(), PLATES).gallons == gallons
+
+
 def test_the_plate_is_found_without_its_dash():
     assert read_invoice(XML.replace("DEMO-01", "demo 01").encode(), PLATES).plate == "DEMO-01"
 

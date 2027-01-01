@@ -53,6 +53,18 @@ def test_a_day_without_gps_data_gives_no_result_instead_of_a_low_one():
     assert (used.missing_days, used.km_per_gallon) == (1, None)
 
 
+def test_weeks_without_fills_are_not_taken_as_low_consumption():
+    later = Fill(date(2026, 12, 20), "A", 9_000, None, 99_000, False)
+    used = consumption([fill(1, 10_000), fill(5, 20_000), later], mileage(60), "A")
+    assert (used.end, used.km_per_gallon) == (date(2026, 11, 5), 20.0)
+    assert consumption([fill(1, 10_000), later], mileage(60), "A") is None
+
+
+def test_the_most_recent_stretch_is_used():
+    fills = [fill(1, 10_000), fill(2, 10_000), fill(20, 10_000), fill(22, 20_000)]
+    assert consumption(fills, mileage(30), "A").start == date(2026, 11, 20)
+
+
 def test_one_fill_is_not_enough():
     assert consumption([fill(1, 10_000)], mileage(10), "A") is None
 

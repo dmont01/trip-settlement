@@ -266,7 +266,7 @@ def list_invoices() -> list[dict]:
 
 @app.post("/api/invoices")
 async def add_invoice(request: Request) -> dict:
-    """Read one invoice file. The same invoice is never added twice."""
+    """Read one invoice file. The same invoice is replaced, never added twice."""
     global invoices
     # Another website cannot send this type without permission, which is never given.
     if request.headers.get("content-type") != "application/octet-stream":
@@ -281,8 +281,8 @@ async def add_invoice(request: Request) -> dict:
     except InvoiceError as error:
         raise HTTPException(status_code=422, detail=[str(error)]) from error
     added = all(invoice.key != known.key for known in invoices)
-    if added:
-        updated = [*invoices, invoice]
+    updated = [known for known in invoices if known.key != invoice.key] + [invoice]
+    if updated != invoices:
         if not source.demo:
             save_invoices(source.folder, updated)
         invoices = updated

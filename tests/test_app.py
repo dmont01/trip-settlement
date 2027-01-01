@@ -206,6 +206,15 @@ def test_an_invoice_is_added_once_and_the_demo_is_not_written():
     assert files == {path: path.read_bytes() for path in web_app.source.folder.iterdir()}
 
 
+def test_uploading_an_invoice_again_corrects_how_it_was_read():
+    content = (web_app.source.folder / "factura-ejemplo.xml").read_bytes()
+    send_invoice(content)
+    right = web_app.invoices
+    web_app.invoices = [replace(right[0], gallons=0)]
+    assert send_invoice(content).json()["added"] is False
+    assert web_app.invoices == right
+
+
 def test_wrong_or_foreign_uploads_are_rejected():
     assert send_invoice(b"not an invoice").status_code == 422
     assert send_invoice(b"x", "text/plain").status_code == 415
