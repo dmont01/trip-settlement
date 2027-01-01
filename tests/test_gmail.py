@@ -67,10 +67,15 @@ def test_finds_nested_files_in_every_page():
 
 
 def test_a_day_is_the_colombian_day():
-    mail = FakeMail({str(n): message(at(day, hour), attachment(f"{n}.xml", data="")) for n, (day, hour) in
-                     enumerate([(30, 23), (31, 0), (31, 23)])})
-    assert [name for name, _ in files(mail)] == ["1.xml", "2.xml"]
-    assert [name for name, _ in files(mail, date(2026, 12, 30))] == ["0.xml", "1.xml", "2.xml"]
+    mail = FakeMail({})
+    files(mail, date(2026, 12, 30), DAY)
+    limits = [int(word.split(":")[1]) for word in mail.calls[0][1]["q"].split() if word[:3] in ("aft", "bef")]
+    assert limits == [int(at(30, 0)) // 1000 - 1, int(at(31, 0)) // 1000 + 86_400 + 1]
+
+
+def test_what_gmail_finds_is_not_filtered_again():
+    """The date inside a message can be hours away from the one Gmail searches by."""
+    assert len(files(FakeMail({"a": message(at(30, 17), attachment("a.xml", data=""))}))) == 1
 
 
 def test_huge_files_are_not_downloaded():

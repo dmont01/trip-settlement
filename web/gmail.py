@@ -129,6 +129,7 @@ def _decode(data: str) -> bytes:
 def find_files(session, start: date, end: date) -> Iterator[MailFile]:
     """The .zip and .xml files received from `start` to `end`, both days included."""
     # Gmail reads plain dates in California time, so exact seconds are sent instead.
+    # One second more on each side: an invoice found twice is harmless, a lost one is not.
     first = int(datetime.combine(start, time(), COLOMBIA).timestamp())
     after = int(datetime.combine(end + timedelta(days=1), time(), COLOMBIA).timestamp())
     search = {"q": f"{{filename:zip filename:xml}} after:{first - 1} before:{after + 1}", "maxResults": 100}
@@ -142,8 +143,6 @@ def find_files(session, start: date, end: date) -> Iterator[MailFile]:
     for item in found:
         url = f"{MESSAGES}/{quote(item['id'], safe='')}"
         message = _get(session, url, format="full")
-        if not first <= int(message["internalDate"]) // 1000 < after:
-            continue
         for part in _parts(message.get("payload", {})):
             name, body = part.get("filename", ""), part.get("body", {})
             if not name.lower().endswith((".zip", ".xml")) or body.get("size", 0) > MAX_FILE:
