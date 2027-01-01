@@ -30,11 +30,17 @@ def wrapped(xml):
 
 @pytest.mark.parametrize("content", [
     XML.encode(), wrapped(XML).encode(), zipped(a_xml=wrapped(XML), a_pdf="%PDF"),
+    wrapped("\n\t\t" + XML).encode(),  # some suppliers leave spaces before the invoice
 ])
 def test_reads_an_invoice_however_it_is_packed(content):
     invoice = read_invoice(content, PLATES)
     assert (invoice.number, invoice.supplier, invoice.issued_on) == ("EDS-1001", "Estación Demo", date(2026, 12, 28))
     assert (invoice.total, invoice.plate, invoice.gallons) == (110_500, "DEMO-01", 10_000)
+
+
+@pytest.mark.parametrize("unit, gallons", [("GLL", 10_000), ("1G", 10_000), ("LTR", 0)])
+def test_only_units_known_to_be_gallons_are_added(unit, gallons):
+    assert read_invoice(XML.replace("GLL", unit).encode(), PLATES).gallons == gallons
 
 
 def test_the_plate_is_found_without_its_dash():
