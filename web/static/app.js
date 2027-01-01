@@ -12,6 +12,7 @@ const VIEWS = {
   month: { name: "mes", previous: "mes anterior", article: "el", that: "ese" },
 };
 
+let connectedAccounts = [];
 let by = "fortnight";
 let periods = [];
 let selected = "";
@@ -235,7 +236,9 @@ async function loadSource() {
     button.hidden = state === "off";
     button.textContent = state === "on" ? `Gmail ${i + 1}: conectado` : `Conectar Gmail ${i + 1}`;
   });
-  $("gmail-scan").disabled = !gmail.includes("on");
+  connectedAccounts = gmail.flatMap((state, i) => (state === "on" ? [i + 1] : []));
+  $("gmail-which").hidden = connectedAccounts.length < 2;
+  $("gmail-scan").disabled = !connectedAccounts.length;
   $("invoice-sheet").hidden = !sheet;
   document.querySelector('#nav a[href="#personal"]').hidden = !personal;
 }

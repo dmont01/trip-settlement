@@ -280,7 +280,6 @@ def scan_with(monkeypatch, tmp_path, files):
     ("when=today", ("2027-01-01", "2027-01-01")),
     ("when=yesterday", ("2026-12-31", "2026-12-31")),
     ("when=day&day=2026-12-05", ("2026-12-05", "2026-12-05")),
-    ("when=month&day=2026-11-01", ("2026-11-01", "2026-11-30")),
 ])
 def test_mail_is_searched_on_the_chosen_days(monkeypatch, tmp_path, query, days):
     asked = scan_with(monkeypatch, tmp_path, [])
@@ -350,15 +349,17 @@ def test_tolls_are_compared_without_changing_the_trips():
         assert sum(row[name] for row in body["vehicles"]) == sum(row[name] for row in body["days"])
 
 
-def test_every_connected_account_is_searched(monkeypatch, tmp_path):
+def test_only_the_chosen_account_is_searched(monkeypatch, tmp_path):
     scan_with(monkeypatch, tmp_path, [])
     opened = []
     monkeypatch.setattr(web_app.gmail, "open_session", lambda folder, account: opened.append(account) or NoSession())
-    for name in ("gmail_client.json", "gmail_token.json", "gmail_client_2.json", "gmail_token_2.json"):
+    for name in ("gmail_client.json", "gmail_token.json", "gmail_client_2.json"):
         (tmp_path / name).write_text("{}")
-    assert client.get("/api/source").json()["gmail"] == ["on", "on"]
-    client.post("/api/gmail/invoices?when=today")
-    assert opened == [1, 2]
+    assert client.get("/api/source").json()["gmail"] == ["on", "ready"]
+    for query in ("", "&account=1", "&account=2"):
+        assert client.post(f"/api/gmail/invoices?when=today{query}").status_code == 200
+    assert opened == [1, 1, 2]
+    assert client.post("/api/gmail/invoices?when=today&account=3").status_code == 422
 
 
 def test_invoices_of_a_vehicle_without_trips_get_its_plate(monkeypatch):

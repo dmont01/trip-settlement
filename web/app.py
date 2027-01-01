@@ -322,8 +322,11 @@ async def add_invoice(request: Request) -> dict:
     return {"added": _keep([invoice]) == 1, "number": invoice.number}
 
 
+Account = Annotated[int, Query(ge=1, le=len(gmail.ACCOUNTS))]
+
+
 @app.post("/api/gmail/connect")
-def connect_gmail(account: Annotated[int, Query(ge=1, le=len(gmail.ACCOUNTS))] = 1) -> dict:
+def connect_gmail(account: Account = 1) -> dict:
     """Open Google's page in the browser and wait for the user's permission."""
     if source.demo:
         raise HTTPException(status_code=409, detail=["Gmail solo se conecta con tus datos reales"])
@@ -334,38 +337,31 @@ def connect_gmail(account: Annotated[int, Query(ge=1, le=len(gmail.ACCOUNTS))] =
     return {"connected": True}
 
 
-def _mail_days(when: str, day: date | None) -> tuple[date, date]:
-    today = _today()
-    if when == "today":
-        return today, today
-    if when == "yesterday":
-        return today - timedelta(days=1), today - timedelta(days=1)
-    if day is None:
-        raise HTTPException(status_code=422, detail=["Elige una fecha"])
-    return month_period(day) if when == "month" else (day, day)
-
-
 @app.post("/api/gmail/invoices")
-def scan_gmail(when: Literal["today", "yesterday", "day", "month"], day: date | None = None) -> dict:
-    """Read the invoices received by mail on those days. Runs only from its button."""
+def scan_gmail(when: Literal["today", "yesterday", "day"], account: Account = 1, day: date | None = None) -> dict:
+    """Read the invoices that one account received on one day. Runs only from its button.
+
+    The page asks for a month day by day: each one is saved, and the progress is seen.
+    """
     if source.demo:
         raise HTTPException(status_code=409, detail=["Gmail solo se consulta con tus datos reales"])
-    start, end = _mail_days(when, day)
+    if when != "day":
+        day = _today() - timedelta(days=when == "yesterday")
+    if day is None:
+        raise HTTPException(status_code=422, detail=["Elige una fecha"])
     plates, found, skipped = _plates(), [], []
     try:
-        accounts = [n for n in gmail.ACCOUNTS if gmail.state(source.folder, n) == "on"]
-        for account in accounts or [1]:
-            with gmail.open_session(source.folder, account) as session:
-                for file in gmail.find_files(session, start, end):
-                    try:
-                        found.append(read_invoice(file.content, plates))
-                    except InvoiceError as error:
-                        skipped.append(f"{file.name}: {error}")
+        with gmail.open_session(source.folder, account) as session:
+            for file in gmail.find_files(session, day, day):
+                try:
+                    found.append(read_invoice(file.content, plates))
+                except InvoiceError as error:
+                    skipped.append(f"{file.name}: {error}")
     except gmail.GmailError as error:
         # What was read is good: keep it, and searching again completes the rest.
         kept = f"Facturas nuevas antes del problema: {_keep(found)}."
         raise HTTPException(status_code=502, detail=[str(error), kept]) from error
-    return {"start": start, "end": end, "found": len(found), "added": _keep(found), "skipped": skipped}
+    return {"day": day, "found": len(found), "added": _keep(found), "skipped": skipped}
 
 
 @app.post("/api/invoices/sheet")

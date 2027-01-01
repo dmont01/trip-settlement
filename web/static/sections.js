@@ -256,14 +256,60 @@ async function invoiceAction(button, url, waiting, describe) {
   await loadInvoices();
 }
 
-function scanGmail() {
+// The days of a month up to today, as 2026-11-01.
+function monthDays(month) {
+  const [year, number] = month.split("-").map(Number);
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  return Array.from({ length: new Date(year, number, 0).getDate() }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`)
+    .filter((day) => day <= today);
+}
+
+// What to ask for: one search for each account and day.
+function mailSearches() {
   const when = $("gmail-when").value;
-  const day = when === "day" ? $("gmail-day").value : when === "month" ? $("gmail-month").value && `${$("gmail-month").value}-01` : "";
-  const url = `/api/gmail/invoices?${new URLSearchParams({ when, ...(day && { day }) })}`;
-  return invoiceAction($("gmail-scan"), url, "Buscando en Gmail… Google permite unos 75 correos por minuto: un mes puede tardar varios.", (r) => [
-    `Correos del ${r.start}${r.end === r.start ? "" : ` al ${r.end}`}: ${r.found} facturas leídas, ${r.added} nuevas`,
-    ...(r.skipped.length ? ["Archivos que no se añadieron:", ...r.skipped] : []),
-  ].join("\n"));
+  const chosen = Number($("gmail-account").value);
+  const accounts = chosen && connectedAccounts.length > 1 ? [chosen] : connectedAccounts;
+  const days = when === "day" ? [$("gmail-day").value].filter(Boolean)
+    : when === "month" ? ($("gmail-month").value ? monthDays($("gmail-month").value) : [])
+    : [null];
+  return accounts.flatMap((account) => days.map((day) => ({
+    account, text: day ?? (when === "today" ? "hoy" : "ayer"),
+    query: new URLSearchParams(day ? { when: "day", day, account } : { when, account }),
+  })));
+}
+
+// Each day is saved before the next one, so closing the page does not lose the work.
+async function scanGmail() {
+  const searches = mailSearches();
+  if (!searches.length) {
+    $("invoice-status").textContent = "Elige una fecha que no sea futura";
+    return;
+  }
+  const [button, skipped, totals, problem] = [$("gmail-scan"), [], {}, []];
+  button.disabled = true;
+  const summary = () => Object.entries(totals).map(([account, t]) => `Gmail ${account}: ${t.found} facturas leídas, ${t.added} nuevas`);
+  for (const [i, { account, text, query }] of searches.entries()) {
+    $("invoice-status").textContent = [`Buscando en Gmail ${account}: ${text} (${i + 1} de ${searches.length})…`,
+      "Google permite unos 75 correos por minuto. Lo ya leído queda guardado.", ...summary()].join("\n");
+    try {
+      const response = await fetch(`/api/gmail/invoices?${query}`, { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail.map((d) => d.msg ?? d).join(" "));
+      totals[account] ??= { found: 0, added: 0 };
+      totals[account].found += result.found;
+      totals[account].added += result.added;
+      skipped.push(...result.skipped);
+    } catch (error) {
+      console.error(error);
+      problem.push(`La búsqueda se detuvo en Gmail ${account}, ${text}: ${error.message}`);
+      break;
+    }
+  }
+  $("invoice-status").textContent = [...problem, ...summary(),
+    ...(skipped.length ? ["Archivos que no se añadieron:", ...skipped] : [])].join("\n");
+  button.disabled = false;
+  await loadInvoices();
 }
 
 function chooseMailDays() {
