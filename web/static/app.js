@@ -233,8 +233,10 @@ function describeMailCheck(account, check) {
 }
 
 async function loadSource() {
-  const { demo, gps, personal, gmail, mail_checks: checks, invoice_sheet: sheet } = await getJson("/api/source");
+  const { demo, logo, gps, personal, gmail, mail_checks: checks, invoice_sheet: sheet } = await getJson("/api/source");
   $("source").textContent = demo ? "Datos ficticios de demostración" : "Datos reales · uso interno";
+  if (logo && !$("logo").src) $("logo").src = "/api/logo";
+  $("logo").hidden = !logo;
   $("gps").hidden = !gps;
   $("gmail").hidden = gmail.every((state) => state === "off");
   gmail.forEach((state, i) => {
