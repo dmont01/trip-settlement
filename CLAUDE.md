@@ -57,6 +57,8 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
   `data/private/` (ignorada por Git). Pasos en `docs/google-sheets.md`.
   Solo acepta conexiones a `localhost`, porque la app no tiene inicio de sesión.
 - `scripts/generate_demo_data.py`: regenera (sobrescribe) `data/demo/`; semilla fija.
+- `scripts/start_dashboard.py`: abre el dashboard con datos reales y el navegador; lo usa el
+  acceso directo del escritorio. Al cerrar su ventana, se apaga.
 - `tests/`: pytest, un archivo por módulo.
 
 ## Comandos
