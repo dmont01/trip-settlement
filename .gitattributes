@@ -1,2 +1,5 @@
 # Git runs these with sh, which needs LF line endings.
 .githooks/* text eol=lf
+
+# The Gradle script also runs with sh.
+android/gradlew text eol=lf

@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Trip Settlement</string>
+    <string name="empty_message">Aquí irá el resumen de tus viajes.</string>
+</resources>

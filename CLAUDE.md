@@ -60,6 +60,9 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
 - `scripts/start_dashboard.py`: abre el dashboard con datos reales y el navegador; lo usa el
   acceso directo del escritorio. Al cerrar su ventana, se apaga.
 - `tests/`: pytest, un archivo por módulo.
+- `android/`: app de Android (Kotlin y Jetpack Compose, desde Android 9). Solo consulta y no
+  calcula: los totales los da el servidor. En los emuladores, solo datos demo. Nunca lleva
+  el logo, direcciones ni claves. `android/local.properties` (ruta del SDK) no se sube.
 
 ## Comandos
 
@@ -71,6 +74,16 @@ python -m venv .venv                                        # solo la primera ve
 .venv\Scripts\python -m uvicorn web.app:app --reload        # http://127.0.0.1:8000
 .venv\Scripts\python -m pytest                               # siempre con datos demo
 .venv\Scripts\python scripts\generate_demo_data.py          # regenerar datos demo
+```
+
+App de Android, desde `android/`, con un emulador o celular conectado:
+
+```powershell
+$env:JAVA_HOME = "D:\Android\jbr"                            # el Java de Android Studio
+.\gradlew installDebug                                      # instalar la app
+.\gradlew connectedDebugAndroidTest                         # pruebas en el dispositivo
+.\gradlew lintDebug                                         # revisar el código
+.\gradlew --stop                                            # no dejar Gradle encendido
 ```
 
 ## Reglas
