@@ -1,7 +1,11 @@
 <resources>
     <string name="app_name">Trip Settlement</string>
     <string name="summary_title">Resultado de viajes</string>
-    <string name="fortnight">Quincena %1$s</string>
+    <string name="fortnight">Quincena</string>
+    <string name="month">Mes</string>
+    <string name="earlier">Anterior</string>
+    <string name="later">Siguiente</string>
+    <string name="saved_notice">Resumen guardado el %1$s. Puede haber cambiado.</string>
     <string name="demo_notice">Datos ficticios de demostración</string>
     <string name="net_with_margin">Utilidad neta · margen %1$d %%</string>
     <string name="gross">Ingresos</string>

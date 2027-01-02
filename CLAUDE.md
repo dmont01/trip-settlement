@@ -64,7 +64,9 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
   calcula: los totales los da el servidor. En los emuladores, solo datos demo. Nunca lleva
   el logo, direcciones ni claves. `android/local.properties` (ruta del SDK) no se sube.
   `DashboardApi.kt` (lee el servidor; rechaza datos reales mientras no haya acceso seguro),
-  `SummaryViewModel.kt` (cargando, listo o error), `Summary.kt` (datos), `Format.kt` (textos),
+  `SummaryReader.kt` (pregunta y, sin conexión, usa la copia guardada), `SavedSummaries.kt` y
+  `DeviceCipher.kt` (último resumen de quincena y de mes, cifrado y fuera de las copias de
+  seguridad), `SummaryViewModel.kt` (lo elegido), `Summary.kt` (datos), `Format.kt` (textos),
   `SummaryScreen.kt` (pantalla) y `Theme.kt` (los colores de `web/static/style.css`: cambiar
   ambos juntos).
 - `tests/test_android_contract.py`: avisa si cambia la API que usa la app.

@@ -1,0 +1,46 @@
+package io.github.dmont01.tripsettlement
+
+import androidx.annotation.StringRes
+import java.io.IOException
+import java.time.DateTimeException
+import java.time.LocalDate
+import java.time.LocalDateTime
+import kotlinx.serialization.SerializationException
+
+/** What could be read. With `savedAt`, the figures are the copy saved at that moment. */
+data class Reading(
+    val summary: Summary? = null,
+    val savedAt: LocalDateTime? = null,
+    @param:StringRes val problem: Int? = null,
+)
+
+/** Asks the dashboard and, if it cannot connect, uses the saved copy. */
+class SummaryReader(
+    private val api: DashboardApi,
+    private val saved: SavedSummaries,
+    private val now: () -> LocalDateTime = LocalDateTime::now,
+) {
+    fun saved(grouping: Grouping): Reading = saved.read(grouping).toReading()
+
+    /** Every known problem becomes a message: no figure is shown unless all of it was read. */
+    fun read(grouping: Grouping, day: LocalDate?): Reading = try {
+        val summary = api.summary(grouping, day)
+        // Only the most recent period is kept: looking at an old one does not replace it.
+        if (summary.next == null) saved.save(SavedSummary(now(), summary))
+        Reading(summary)
+    } catch (_: IOException) {
+        saved(grouping).copy(problem = R.string.error_connection)
+    } catch (_: NotDemoException) {
+        Reading(problem = R.string.error_not_demo)
+    } catch (_: NoTripsException) {
+        Reading(problem = R.string.error_no_trips)
+    } catch (_: SerializationException) {
+        Reading(problem = R.string.error_answer)
+    } catch (_: DateTimeException) {
+        Reading(problem = R.string.error_answer)
+    }
+
+    /** Without the dashboard there is no other period to go to. */
+    private fun SavedSummary?.toReading() =
+        if (this == null) Reading() else Reading(summary.copy(previous = null, next = null), savedAt)
+}

@@ -1,0 +1,91 @@
+{
+  "totals": {
+    "trips": 18,
+    "pending": 4,
+    "gross": 9640000,
+    "costs": 4593000,
+    "net": 5047000
+  },
+  "margin": 52,
+  "changes": {
+    "net": -70,
+    "gross": -70,
+    "costs": -70,
+    "trips": -70
+  },
+  "expenses": 600000,
+  "after_expenses": 4447000,
+  "costs": {
+    "fuel": 1895000,
+    "tolls": 1188000,
+    "loading": 80000,
+    "driver_pay": 1160000,
+    "lunches": 270000
+  },
+  "vehicles": [
+    {
+      "name": "DEMO-02",
+      "value": 1737000,
+      "trips": 5
+    },
+    {
+      "name": "DEMO-01",
+      "value": 1509000,
+      "trips": 5
+    },
+    {
+      "name": "DEMO-03",
+      "value": 1116000,
+      "trips": 3
+    },
+    {
+      "name": "DEMO-04",
+      "value": 955000,
+      "trips": 5
+    }
+  ],
+  "clients": [
+    {
+      "name": "Agro Valle",
+      "value": 2774000,
+      "trips": 8
+    },
+    {
+      "name": "Maderas Río",
+      "value": 1916000,
+      "trips": 5
+    },
+    {
+      "name": "Lácteos Sur",
+      "value": 572000,
+      "trips": 2
+    },
+    {
+      "name": "Trasbordos",
+      "value": 55000,
+      "trips": 3
+    }
+  ],
+  "drivers": [
+    {
+      "name": "Camila Rojas",
+      "value": 375000,
+      "trips": 5
+    },
+    {
+      "name": "Andrés Peña",
+      "value": 310000,
+      "trips": 5
+    },
+    {
+      "name": "Sara Quintero",
+      "value": 275000,
+      "trips": 5
+    },
+    {
+      "name": "Julián Mora",
+      "value": 200000,
+      "trips": 3
+    }
+  ]
+}

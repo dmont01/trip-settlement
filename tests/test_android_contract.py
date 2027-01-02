@@ -16,12 +16,12 @@ client = TestClient(app)
 
 
 def demo_answers() -> dict:
-    periods = client.get("/api/periods").json()
-    return {
-        "source.json": client.get("/api/source").json(),
-        "periods.json": periods,
-        "summary.json": client.get(f"/api/periods/{periods[-1]['start']}/summary").json(),
-    }
+    answers = {"source.json": client.get("/api/source").json()}
+    for by in ("fortnight", "month"):
+        periods = client.get(f"/api/periods?by={by}").json()
+        answers[f"periods-{by}.json"] = periods
+        answers[f"summary-{by}.json"] = client.get(f"/api/periods/{periods[-1]['start']}/summary?by={by}").json()
+    return answers
 
 
 def test_the_saved_answers_are_the_ones_the_demo_gives():

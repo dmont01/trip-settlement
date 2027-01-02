@@ -1,52 +1,56 @@
 package io.github.dmont01.tripsettlement
 
-import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import java.io.IOException
-import java.time.DateTimeException
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.SerializationException
 
-sealed interface SummaryState {
-    data object Loading : SummaryState
-    data class Ready(val summary: Summary) : SummaryState
-    data class Failed(@param:StringRes val message: Int) : SummaryState
-}
+data class SummaryState(
+    val grouping: Grouping = Grouping.FORTNIGHT,
+    val reading: Reading = Reading(),
+    val loading: Boolean = true,
+)
 
-/** Keeps the summary while the screen rotates, and asks for it again when the user wants. */
-class SummaryViewModel(private val load: () -> Summary) : ViewModel() {
-    var state: SummaryState by mutableStateOf(SummaryState.Loading)
+/** Keeps what is on screen while it rotates, and what the user chose to see. */
+class SummaryViewModel(private val reader: SummaryReader) : ViewModel() {
+    var state by mutableStateOf(SummaryState())
         private set
 
-    init {
+    private var day: LocalDate? = null // null follows the most recent period
+    private var request: Job? = null
+
+    /** Ask again for what is on screen. Also used each time the app comes to the front. */
+    fun refresh() {
+        request?.cancel() // a newer choice replaces this one
+        state = state.copy(loading = true)
+        request = viewModelScope.launch {
+            if (state.reading.summary == null) {
+                val saved = withContext(Dispatchers.IO) { reader.saved(state.grouping) }
+                state = state.copy(reading = saved) // something to see while the dashboard answers
+            }
+            val (grouping, wanted) = state.grouping to day
+            val reading = withContext(Dispatchers.IO) { reader.read(grouping, wanted) }
+            if (reading.savedAt == null && reading.summary?.next == null) day = null
+            state = state.copy(reading = reading, loading = false)
+        }
+    }
+
+    /** From an old period, stay around the same dates. */
+    fun choose(grouping: Grouping) {
+        if (grouping == state.grouping) return
+        if (day != null) day = state.reading.summary?.end
+        state = state.copy(grouping = grouping)
         refresh()
     }
 
-    fun refresh() {
-        state = SummaryState.Loading
-        viewModelScope.launch {
-            state = withContext(Dispatchers.IO) { stateOf(load) }
-        }
+    fun goTo(start: LocalDate) {
+        day = start
+        refresh()
     }
-}
-
-/** Every known problem becomes a message: no figure is shown unless all of it was read. */
-fun stateOf(load: () -> Summary): SummaryState = try {
-    SummaryState.Ready(load())
-} catch (_: NotDemoException) {
-    SummaryState.Failed(R.string.error_not_demo)
-} catch (_: NoTripsException) {
-    SummaryState.Failed(R.string.error_no_trips)
-} catch (_: IOException) {
-    SummaryState.Failed(R.string.error_connection)
-} catch (_: SerializationException) {
-    SummaryState.Failed(R.string.error_answer)
-} catch (_: DateTimeException) {
-    SummaryState.Failed(R.string.error_answer)
 }
