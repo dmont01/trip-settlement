@@ -10,6 +10,7 @@ import kotlinx.serialization.SerializationException
 /** What could be read. With `savedAt`, the figures are the copy saved at that moment. */
 data class Reading(
     val summary: Summary? = null,
+    val day: DayAnswer? = null,
     val savedAt: LocalDateTime? = null,
     @param:StringRes val problem: Int? = null,
 )
@@ -28,9 +29,10 @@ class SummaryReader(
     /** Every known problem becomes a message: no figure is shown unless all of it was read. */
     fun read(grouping: Grouping, day: LocalDate?): Reading = try {
         val summary = api.summary(grouping, day)
+        val lastDay = api.day()
         // Only the most recent period is kept: looking at an old one does not replace it.
-        if (summary.next == null) saved.save(SavedSummary(now(), summary))
-        Reading(summary)
+        if (summary.next == null) saved.save(SavedSummary(now(), summary, lastDay))
+        Reading(summary, lastDay)
     } catch (_: IOException) {
         saved(grouping).copy(problem = noConnection)
     } catch (_: WrongKeyException) {
@@ -46,7 +48,13 @@ class SummaryReader(
         Reading(problem = R.string.error_answer)
     }
 
-    /** Without the dashboard there is no other period to go to. */
-    private fun SavedSummary?.toReading() =
-        if (this == null) Reading() else Reading(summary.copy(previous = null, next = null), savedAt)
+    private fun SavedSummary?.toReading(): Reading {
+        if (this == null) return Reading()
+        val sameDay = savedAt.toLocalDate() == now().toLocalDate()
+        return Reading(
+            summary.copy(previous = null, next = null), // without the dashboard there is no other period
+            day.copy(yesterday = day.yesterday && sameDay), // the yesterday of an old copy is not yesterday
+            savedAt,
+        )
+    }
 }

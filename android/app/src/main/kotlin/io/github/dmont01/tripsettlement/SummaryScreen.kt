@@ -47,15 +47,23 @@ fun SummaryScreen(
     onPeriod: (LocalDate) -> Unit,
     onConnection: () -> Unit,
 ) {
-    val (summary, savedAt, problem) = state.reading
+    val (summary, day, savedAt, problem) = state.reading
     Page {
-        Header(summary)
-        GroupingChoice(state.grouping, onGrouping)
-        if (summary != null) PeriodButtons(summary, enabled = !state.loading, onPeriod)
+        Column(Modifier.padding(vertical = 8.dp)) {
+            Title(stringResource(R.string.summary_title))
+            if (summary?.demo == true) Note(stringResource(R.string.demo_notice))
+            day?.updatedAt?.let { Note(stringResource(R.string.updated, formatMoment(it))) }
+        }
         if (state.loading) Note(stringResource(R.string.loading))
         if (savedAt != null) Note(stringResource(R.string.saved_notice, formatMoment(savedAt)))
         if (problem != null && !state.loading) Problem(stringResource(problem), onRetry)
-        if (summary != null) Tiles(summary)
+        day?.report?.let { DayCard(it, day.yesterday) }
+        GroupingChoice(state.grouping, onGrouping)
+        if (summary != null) {
+            PeriodButtons(summary, enabled = !state.loading, onPeriod)
+            PeriodName(summary)
+            Tiles(summary)
+        }
         TextButton(onConnection) { Text(stringResource(R.string.connection)) }
     }
 }
@@ -173,19 +181,14 @@ private fun Tiles(summary: Summary) {
 }
 
 @Composable
-private fun Header(summary: Summary?) {
-    Column(Modifier.padding(vertical = 8.dp)) {
-        Title(stringResource(R.string.summary_title))
-        if (summary != null) {
-            val name = stringResource(if (summary.grouping == Grouping.MONTH) R.string.month else R.string.fortnight)
-            Text(
-                text = "$name ${formatPeriod(summary.grouping, summary.start, summary.end)}",
-                color = MaterialTheme.colorScheme.onBackground,
-                style = MaterialTheme.typography.titleMedium,
-            )
-            if (summary.demo) Note(stringResource(R.string.demo_notice))
-        }
-    }
+private fun PeriodName(summary: Summary) {
+    val name = stringResource(if (summary.grouping == Grouping.MONTH) R.string.month else R.string.fortnight)
+    Text(
+        text = "$name ${formatPeriod(summary.grouping, summary.start, summary.end)}",
+        modifier = Modifier.semantics { heading() },
+        color = MaterialTheme.colorScheme.onBackground,
+        style = MaterialTheme.typography.titleMedium,
+    )
 }
 
 @Composable

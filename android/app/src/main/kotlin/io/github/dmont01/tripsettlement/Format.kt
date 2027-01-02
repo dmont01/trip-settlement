@@ -8,10 +8,9 @@ private val MONTHS = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ag
 private const val NO_BREAK_SPACE = '\u00A0' // keeps the sign and the number on the same line
 
 /** Colombian pesos written by hand, so every Android version shows the same as the web. */
-fun formatPesos(amount: Long): String {
-    val digits = abs(amount).toString().reversed().chunked(3).joinToString(".").reversed()
-    return "${if (amount < 0) "-" else ""}$$NO_BREAK_SPACE$digits"
-}
+fun formatPesos(amount: Long): String = "${if (amount < 0) "-" else ""}$$NO_BREAK_SPACE${formatNumber(abs(amount))}"
+
+private fun formatNumber(number: Long) = number.toString().reversed().chunked(3).joinToString(".").reversed()
 
 fun formatPeriod(grouping: Grouping, start: LocalDate, end: LocalDate): String {
     val month = "${MONTHS[start.monthValue - 1]} ${start.year}"
@@ -31,6 +30,19 @@ fun formatChange(percent: Int?, grouping: Grouping): String {
 }
 
 fun formatPending(count: Int): String = "$count ${if (count == 1) "pendiente" else "pendientes"}"
+
+fun formatDay(day: LocalDate): String = "${day.dayOfMonth} ${MONTHS[day.monthValue - 1]} ${day.year}"
+
+fun formatTrips(count: Int): String = "$count ${if (count == 1) "viaje" else "viajes"}"
+
+/** How many tolls and their money: "3 · $ 45.000". Without writing them down, they are not zero. */
+fun formatTolls(count: Int?, amount: Long?): String = when {
+    amount == null -> "Sin dato"
+    count == null || count == 0 && amount > 0 -> formatPesos(amount)
+    else -> "$count · ${formatPesos(amount)}"
+}
+
+fun formatKm(km: Int?): String = if (km == null) "Sin dato" else "${formatNumber(km.toLong())}${NO_BREAK_SPACE}km"
 
 fun formatMoment(moment: LocalDateTime): String =
     "%d %s %d, %02d:%02d".format(

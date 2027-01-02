@@ -95,7 +95,7 @@ class SummaryScreenTest {
 
     @Test
     fun aSavedSummarySaysItsDateAndWhyItIsShown() {
-        show(Reading(sample, LocalDateTime.of(2027, 1, 1, 19, 45), R.string.error_connection))
+        show(Reading(sample, savedAt = LocalDateTime.of(2027, 1, 1, 19, 45), problem = R.string.error_connection))
         compose.onNodeWithText("Resumen guardado el 1 ene 2027, 19:45. Puede haber cambiado.").assertIsDisplayed()
         compose.onNodeWithText("No se pudo conectar", substring = true).assertIsDisplayed()
         assertTile("Ingresos", "$\u00A012.500.000")

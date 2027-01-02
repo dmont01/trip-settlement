@@ -38,6 +38,16 @@ class FormatTest {
     }
 
     @Test
+    fun whatIsUnknownIsNeverShownAsZero() {
+        assertEquals("Sin dato", formatKm(null))
+        assertEquals("1.234\u00A0km", formatKm(1_234))
+        assertEquals("Sin dato", formatTolls(null, null))
+        assertEquals("3 · $\u00A045.000", formatTolls(3, 45_000))
+        assertEquals("$\u00A045.000", formatTolls(null, 45_000)) // nobody wrote how many
+        assertEquals("0 · $\u00A00", formatTolls(0, 0))
+    }
+
+    @Test
     fun aMomentShowsDateAndTime() {
         assertEquals("1 ene 2027, 07:05", formatMoment(LocalDateTime.of(2027, 1, 1, 7, 5)))
     }

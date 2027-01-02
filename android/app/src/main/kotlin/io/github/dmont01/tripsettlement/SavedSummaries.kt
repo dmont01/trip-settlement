@@ -7,9 +7,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 @Serializable
-private data class SavedFile(val address: String, val savedAt: String, val summary: Summary)
+private data class SavedFile(val address: String, val savedAt: String, val summary: Summary, val day: DayAnswer)
 
-data class SavedSummary(val savedAt: LocalDateTime, val summary: Summary)
+data class SavedSummary(val savedAt: LocalDateTime, val summary: Summary, val day: DayAnswer)
 
 /**
  * The most recent summary of each grouping, to see it without the dashboard.
@@ -17,7 +17,7 @@ data class SavedSummary(val savedAt: LocalDateTime, val summary: Summary)
  */
 class SavedSummaries(private val folder: File, private val cipher: FileCipher, private val address: String) {
     fun save(saved: SavedSummary) {
-        val content = SavedFile(address, saved.savedAt.toString(), saved.summary)
+        val content = SavedFile(address, saved.savedAt.toString(), saved.summary, saved.day)
         file(saved.summary.grouping).write(Json.encodeToString(content))
     }
 
@@ -25,7 +25,7 @@ class SavedSummaries(private val folder: File, private val cipher: FileCipher, p
         file(grouping).read()
             ?.let { Json.decodeFromString<SavedFile>(it) }
             ?.takeIf { it.address == address }
-            ?.let { SavedSummary(LocalDateTime.parse(it.savedAt), it.summary) }
+            ?.let { SavedSummary(LocalDateTime.parse(it.savedAt), it.summary, it.day) }
     } catch (_: IllegalArgumentException) { // written by another version of the app
         null
     } catch (_: DateTimeException) {
