@@ -21,7 +21,8 @@ class NoTripsException : Exception()
 /** Reads the dashboard. It only asks: this app never presses the buttons that change data. */
 class DashboardApi(
     private val address: String,
-    private val key: String? = null, // without a key, only the demo can be read
+    private val key: String? = null,
+    private val onlyDemo: Boolean = true, // until the user connects to the real data
     private val get: (String) -> String = { httpGet(it, key) },
 ) {
     private val json = Json { ignoreUnknownKeys = true } // the web uses more fields than the app
@@ -32,7 +33,7 @@ class DashboardApi(
      */
     fun summary(grouping: Grouping, day: LocalDate? = null): Summary {
         val demo = read<SourceAnswer>("/api/source").demo
-        if (!demo && key == null) throw NotDemoException()
+        if (!demo && onlyDemo) throw NotDemoException()
         val periods = read<List<PeriodAnswer>>("/api/periods?by=${grouping.code}") // oldest first
         if (periods.isEmpty()) throw NoTripsException()
         val starts = periods.map { LocalDate.parse(it.start) }

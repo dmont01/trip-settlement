@@ -46,8 +46,9 @@ private fun summaryModel(folder: File, cipher: FileCipher) =
     SummaryViewModel(SavedConnection(folder, cipher)) { connection ->
         val address = connection?.address ?: DEMO_ADDRESS
         SummaryReader(
-            DashboardApi(address, connection?.key),
+            DashboardApi(address, connection?.key, onlyDemo = connection == null),
             SavedSummaries(folder, cipher, address),
-            if (connection == null) R.string.error_connection else R.string.error_connection_real,
+            // Without a key it goes by cable, so Tailscale has nothing to do with the problem.
+            if (connection?.key == null) R.string.error_connection else R.string.error_connection_real,
         )
     }

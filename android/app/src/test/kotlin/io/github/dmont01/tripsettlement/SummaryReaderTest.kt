@@ -32,7 +32,7 @@ class SummaryReaderTest {
     private var keyAccepted = true
 
     private fun readerOf(address: String, key: String?): SummaryReader {
-        val api = DashboardApi(address, key) { url ->
+        val api = DashboardApi(address, key, onlyDemo = key == null) { url ->
             val path = url.removePrefix(address)
             asked += path
             if (!connected) throw IOException()
@@ -117,7 +117,7 @@ class SummaryReaderTest {
     }
 
     @Test
-    fun withoutAKeyRealDataIsNeverAskedFor() {
+    fun withoutAConnectionRealDataIsNeverAskedFor() {
         answers["/api/source"] = """{"demo": false}"""
         assertEquals(Reading(problem = R.string.error_not_demo), reader.read(Grouping.FORTNIGHT, null))
         assertEquals(listOf("/api/source"), asked)

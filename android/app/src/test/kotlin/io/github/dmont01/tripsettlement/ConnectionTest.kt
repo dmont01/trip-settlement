@@ -45,14 +45,26 @@ class ConnectionTest {
     }
 
     @Test
+    fun onlyTheCableWorksWithoutAKey() {
+        val cable = "http://127.0.0.1:8000"
+        val key = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+        assertEquals(Connection(cable, null), connectionFrom(cable, " "))
+        assertEquals(Connection(cable, key), connectionFrom(cable, key))
+        assertNull(connectionFrom(cable, "ABCD")) // typed by mistake
+        assertNull(connectionFrom("computer.example.ts.net", ""))
+        assertEquals(Connection("https://computer.example.ts.net", key), connectionFrom("computer.example.ts.net", key))
+    }
+
+    @Test
     fun theConnectionIsKeptHiddenUntilItIsDeleted() {
         val saved = SavedConnection(folder.root, Backwards)
         assertNull(saved.read())
-        val connection = Connection("https://computer.example.ts.net", "ABCDEFGHJKLMNPQRSTUVWXYZ")
+        val key = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+        val connection = Connection("https://computer.example.ts.net", key)
         saved.save(connection)
         assertEquals(connection, saved.read())
-        assertFalse(folder.root.listFiles()!!.single().readText().contains(connection.key))
-        assertFalse(connection.toString().contains(connection.key))
+        assertFalse(folder.root.listFiles()!!.single().readText().contains(key))
+        assertFalse(connection.toString().contains(key))
         saved.delete()
         assertNull(saved.read())
     }

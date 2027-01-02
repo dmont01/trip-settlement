@@ -23,7 +23,8 @@ fun ConnectionScreen(address: String?, onConnect: (Connection?) -> Unit, onBack:
     var typedKey by remember { mutableStateOf("") } // not kept if Android closes the app
     var checked by rememberSaveable { mutableStateOf(false) }
     val goodAddress = cleanAddress(typedAddress)
-    val goodKey = cleanKey(typedKey)
+    val connection = connectionFrom(typedAddress, typedKey)
+    val badKey = if (goodAddress == null) cleanKey(typedKey) == null else connection == null
     Page {
         Title(stringResource(R.string.connection))
         Note(if (address == null) stringResource(R.string.connection_demo) else stringResource(R.string.connection_real, address))
@@ -32,12 +33,12 @@ fun ConnectionScreen(address: String?, onConnect: (Connection?) -> Unit, onBack:
             typedAddress = it
         }
         // The password keyboard does not learn what is typed. It stays visible: it is long to type blindly.
-        Field(R.string.key, typedKey, KeyboardType.Password, R.string.key_problem.takeIf { checked && goodKey == null }) {
+        Field(R.string.key, typedKey, KeyboardType.Password, R.string.key_problem.takeIf { checked && badKey }) {
             typedKey = it
         }
         Button({
             checked = true
-            if (goodAddress != null && goodKey != null) onConnect(Connection(goodAddress, goodKey))
+            if (connection != null) onConnect(connection)
         }) { Text(stringResource(R.string.connect)) }
         if (address != null) TextButton({ onConnect(null) }) { Text(stringResource(R.string.disconnect)) }
         TextButton(onBack) { Text(stringResource(R.string.back)) }
