@@ -6,22 +6,16 @@ depuración a toda la red wifi. Déjalo para la demo.
 
 ## Cada vez que quieras usarla
 
-1. Abre el dashboard con tu acceso directo del escritorio.
-2. Abre el emulador. La ventana de PowerShell queda ocupada mientras lo uses:
+1. Abre **Trip Settlement** en el escritorio: es el dashboard.
+2. Abre **Trip Settlement - App Android**: abre el emulador, lo conecta y muestra la app. Tarda
+   cerca de un minuto.
 
-   ```powershell
-   D:\AndroidSDK\emulator\emulator.exe -avd Medium_Phone_API_37.0 -port 5580 -no-snapshot
-   ```
+Para terminar, cierra el emulador y la ventana del dashboard. Sin el acceso directo, el segundo
+paso es:
 
-3. En otra ventana, conecta el emulador con tu computador. El comando espera a que esté listo:
-
-   ```powershell
-   D:\AndroidSDK\platform-tools\adb.exe -s emulator-5580 wait-for-device reverse tcp:8000 tcp:8000
-   ```
-
-4. Abre la app **Trip Settlement**. Si dice que no pudo conectar, pulsa **Reintentar**.
-
-Para terminar, cierra el emulador y el dashboard.
+```powershell
+.venv\Scripts\python scripts\start_android_app.py
+```
 
 ## Solo la primera vez, o si se borró la app
 
