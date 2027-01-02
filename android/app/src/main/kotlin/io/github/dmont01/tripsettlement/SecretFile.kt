@@ -15,9 +15,14 @@ interface FileCipher {
 class SecretFile(private val file: File, private val cipher: FileCipher) {
     fun write(text: String) {
         ignoringFailures {
-            // Written apart and then renamed, so a sudden stop never leaves half a file.
+            // Written apart, sent to the disk and then renamed: if the phone turns off suddenly,
+            // the old file or the new one is there, never an empty one.
             val draft = File(file.path + ".draft")
-            draft.writeBytes(cipher.encrypt(text.encodeToByteArray()))
+            val secret = cipher.encrypt(text.encodeToByteArray())
+            draft.outputStream().use {
+                it.write(secret)
+                it.fd.sync()
+            }
             if (!draft.renameTo(file)) draft.delete()
         }
     }

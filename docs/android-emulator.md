@@ -10,7 +10,7 @@ depuración a toda la red wifi. Déjalo para la demo.
 2. Abre el emulador. La ventana de PowerShell queda ocupada mientras lo uses:
 
    ```powershell
-   D:\AndroidSDK\emulator\emulator.exe -avd Medium_Phone_API_37.0 -port 5580
+   D:\AndroidSDK\emulator\emulator.exe -avd Medium_Phone_API_37.0 -port 5580 -no-snapshot
    ```
 
 3. En otra ventana, conecta el emulador con tu computador. El comando espera a que esté listo:
