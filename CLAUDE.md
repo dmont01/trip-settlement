@@ -63,8 +63,11 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
 - `android/`: app de Android (Kotlin y Jetpack Compose, desde Android 9). Solo consulta y no
   calcula: los totales los da el servidor. En los emuladores, solo datos demo. Nunca lleva
   el logo, direcciones ni claves. `android/local.properties` (ruta del SDK) no se sube.
-  `Summary.kt` (datos), `Format.kt` (textos), `SummaryScreen.kt` (pantalla) y `Theme.kt`
-  (los colores de `web/static/style.css`: cambiar ambos juntos).
+  `DashboardApi.kt` (lee el servidor; rechaza datos reales mientras no haya acceso seguro),
+  `SummaryViewModel.kt` (cargando, listo o error), `Summary.kt` (datos), `Format.kt` (textos),
+  `SummaryScreen.kt` (pantalla) y `Theme.kt` (los colores de `web/static/style.css`: cambiar
+  ambos juntos).
+- `tests/test_android_contract.py`: avisa si cambia la API que usa la app.
 
 ## Comandos
 
@@ -87,6 +90,14 @@ $env:JAVA_HOME = "D:\Android\jbr"                            # el Java de Androi
 .\gradlew connectedDebugAndroidTest                         # pruebas en el dispositivo
 .\gradlew lintDebug                                         # revisar el código
 .\gradlew --stop                                            # no dejar Gradle encendido
+```
+
+Para ver la demo en la app, desde la raíz. La demo usa el puerto 8001 para no confundirla con
+los datos reales (8000). `reverse` se repite cada vez que se abre el emulador:
+
+```powershell
+D:\AndroidSDK\platform-tools\adb reverse tcp:8001 tcp:8001
+$env:TRIP_DATA="demo"; .venv\Scripts\python -m uvicorn web.app:app --port 8001
 ```
 
 ## Reglas

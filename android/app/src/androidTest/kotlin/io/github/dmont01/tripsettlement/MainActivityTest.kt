@@ -10,9 +10,9 @@ class MainActivityTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
+    /** The title is there with or without a dashboard to connect to. */
     @Test
-    fun theAppOpensOnTheSummaryAndSaysTheDataIsInvented() {
+    fun theAppOpensOnTheSummary() {
         compose.onNodeWithText("Resultado de viajes").assertIsDisplayed()
-        compose.onNodeWithText("Datos inventados").assertIsDisplayed()
     }
 }

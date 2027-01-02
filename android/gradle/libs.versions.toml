@@ -3,6 +3,8 @@ androidGradlePlugin = "9.5.3"
 kotlin = "2.4.21"
 activity = "1.13.1"
 composeBom = "2026.09.00"
+lifecycle = "2.11.1"
+serialization = "1.12.0"
 junit = "4.13.2"
 testRunner = "1.7.0"
 testExtJunit = "1.3.0"
@@ -10,6 +12,8 @@ espresso = "3.7.0"
 
 [libraries]
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
@@ -22,3 +26,4 @@ test-espresso = { module = "androidx.test.espresso:espresso-core", version.ref =
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
