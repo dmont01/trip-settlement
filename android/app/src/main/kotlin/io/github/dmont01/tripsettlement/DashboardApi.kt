@@ -10,13 +10,21 @@ import kotlinx.serialization.json.Json
 /** The demo has its own port, so it is never confused with the dashboard of real data. */
 const val DEMO_ADDRESS = "http://127.0.0.1:8001"
 
-/** The dashboard answered, but with real data, and there is no secure access yet. */
+/** The dashboard answered with real data, but the app was only looking for the demo. */
 class NotDemoException : Exception()
+
+/** The dashboard does not accept the key: it is wrong or was replaced. */
+class WrongKeyException : Exception()
 
 class NoTripsException : Exception()
 
 /** Reads the dashboard. It only asks: this app never presses the buttons that change data. */
-class DashboardApi(private val address: String, private val get: (String) -> String = ::httpGet) {
+class DashboardApi(
+    private val address: String,
+    private val key: String? = null,
+    private val onlyDemo: Boolean = true, // until the user connects to the real data
+    private val get: (String) -> String = { httpGet(it, key) },
+) {
     private val json = Json { ignoreUnknownKeys = true } // the web uses more fields than the app
 
     /**
@@ -24,13 +32,15 @@ class DashboardApi(private val address: String, private val get: (String) -> Str
      * Blocks while it waits for the network.
      */
     fun summary(grouping: Grouping, day: LocalDate? = null): Summary {
-        if (!read<SourceAnswer>("/api/source").demo) throw NotDemoException()
+        val demo = read<SourceAnswer>("/api/source").demo
+        if (!demo && onlyDemo) throw NotDemoException()
         val periods = read<List<PeriodAnswer>>("/api/periods?by=${grouping.code}") // oldest first
         if (periods.isEmpty()) throw NoTripsException()
         val starts = periods.map { LocalDate.parse(it.start) }
         val index = if (day == null) starts.lastIndex else starts.indexOfLast { it <= day }.coerceAtLeast(0)
         val answer = read<SummaryAnswer>("/api/periods/${starts[index]}/summary?by=${grouping.code}")
         return Summary(
+            demo = demo,
             grouping = grouping,
             start = starts[index],
             end = LocalDate.parse(periods[index].end),
@@ -61,14 +71,18 @@ private data class SummaryAnswer(val totals: TotalsAnswer, val margin: Int, val 
 @Serializable
 private data class TotalsAnswer(val net: Long, val gross: Long, val costs: Long, val trips: Int, val pending: Int)
 
-private fun httpGet(url: String): String {
+private fun httpGet(url: String, key: String?): String {
     val connection = URL(url).openConnection() as HttpURLConnection
     try {
         connection.connectTimeout = 5_000
         connection.readTimeout = 10_000
         connection.useCaches = false
-        if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-            throw IOException("The dashboard answered ${connection.responseCode}")
+        connection.instanceFollowRedirects = false // the key never goes to another address
+        if (key != null) connection.setRequestProperty("Authorization", "Bearer $key")
+        when (val code = connection.responseCode) {
+            HttpURLConnection.HTTP_OK -> Unit
+            HttpURLConnection.HTTP_UNAUTHORIZED -> throw WrongKeyException()
+            else -> throw IOException("The dashboard answered $code")
         }
         return connection.inputStream.bufferedReader().use { it.readText() }
     } finally {

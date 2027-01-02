@@ -20,9 +20,23 @@ calculations and presents the results on one clear page.
 It can also read Google Sheets, Gmail invoices and GPS mileage. These connections are
 optional, run only when a button is pressed, and are turned off in the demo.
 
+## Android app
+
+The summary is also an Android app (Android 9 or later). It is read-only: the server does every
+calculation. The last summary is kept encrypted to see it without a connection, and real data can
+only be read from another device with an access key.
+
+<p>
+  <img src="docs/images/android-fortnight.png" width="230" alt="Summary of a fortnight: net profit, income, costs and trips, each with its change">
+  <img src="docs/images/android-month.png" width="230" alt="The same summary for a month, in dark mode">
+  <img src="docs/images/android-offline.png" width="230" alt="Without a connection, the last saved summary with its date">
+</p>
+
 ## Built with
 
-Python, FastAPI, pytest, and plain HTML, CSS and JavaScript. No database or build step.
+- **Dashboard:** Python, FastAPI, pytest, and plain HTML, CSS and JavaScript. No database or
+  build step.
+- **Android app:** Kotlin and Jetpack Compose.
 
 ## Try the demo
 
@@ -46,6 +60,7 @@ Then open http://127.0.0.1:8000. To run the tests:
 
 - `settlement/`: validation and calculations, separate from the web.
 - `web/`: the API, the page and the optional connections.
+- `android/`: the Android app.
 - `data/demo/`: fictional data.
 - `tests/`: automated tests.
 

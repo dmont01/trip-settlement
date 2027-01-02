@@ -15,13 +15,18 @@ data class SummaryState(
     val grouping: Grouping = Grouping.FORTNIGHT,
     val reading: Reading = Reading(),
     val loading: Boolean = true,
+    val address: String? = null, // of the real dashboard; null with the demo
 )
 
 /** Keeps what is on screen while it rotates, and what the user chose to see. */
-class SummaryViewModel(private val reader: SummaryReader) : ViewModel() {
+class SummaryViewModel(
+    private val connection: SavedConnection,
+    private val readerFor: (Connection?) -> SummaryReader,
+) : ViewModel() {
     var state by mutableStateOf(SummaryState())
         private set
 
+    private var reader: SummaryReader? = null
     private var day: LocalDate? = null // null follows the most recent period
     private var request: Job? = null
 
@@ -30,6 +35,7 @@ class SummaryViewModel(private val reader: SummaryReader) : ViewModel() {
         request?.cancel() // a newer choice replaces this one
         state = state.copy(loading = true)
         request = viewModelScope.launch {
+            val reader = reader ?: open()
             if (state.reading.summary == null) {
                 val saved = withContext(Dispatchers.IO) { reader.saved(state.grouping) }
                 state = state.copy(reading = saved) // something to see while the dashboard answers
@@ -52,5 +58,22 @@ class SummaryViewModel(private val reader: SummaryReader) : ViewModel() {
     fun goTo(start: LocalDate) {
         day = start
         refresh()
+    }
+
+    /** Without a connection, forget the address, the key and the saved figures: back to the demo. */
+    fun connect(new: Connection?) {
+        // Done before anything else, so a refresh in the middle cannot lose the key.
+        reader?.forget()
+        if (new == null) connection.delete() else connection.save(new)
+        reader = readerFor(new)
+        day = null
+        state = SummaryState(state.grouping, address = new?.address) // no figures of the other dashboard
+        refresh()
+    }
+
+    private suspend fun open(): SummaryReader {
+        val saved = withContext(Dispatchers.IO) { connection.read() }
+        state = state.copy(address = saved?.address)
+        return readerFor(saved).also { reader = it }
     }
 }

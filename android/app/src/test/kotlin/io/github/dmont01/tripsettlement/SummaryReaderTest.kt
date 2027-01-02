@@ -29,19 +29,21 @@ class SummaryReaderTest {
     private var connected = true
     private val savedAt = LocalDateTime.of(2027, 1, 1, 19, 45)
 
-    private val backwards = object : FileCipher {
-        override fun encrypt(plain: ByteArray) = plain.reversedArray()
-        override fun decrypt(secret: ByteArray) = secret.reversedArray()
-    }
+    private var keyAccepted = true
 
-    private val reader by lazy {
-        val api = DashboardApi("") { path ->
+    private fun readerOf(address: String, key: String?): SummaryReader {
+        val api = DashboardApi(address, key, onlyDemo = key == null) { url ->
+            val path = url.removePrefix(address)
             asked += path
             if (!connected) throw IOException()
+            if (!keyAccepted) throw WrongKeyException()
             answers[path] ?: error("Not saved: $path")
         }
-        SummaryReader(api, SavedSummaries(folder.root, backwards)) { savedAt }
+        return SummaryReader(api, SavedSummaries(folder.root, Backwards, address)) { savedAt }
     }
+
+    private val reader by lazy { readerOf("http://demo", key = null) } // the folder does not exist yet
+    private val real by lazy { readerOf("https://real", key = "KEY") }
 
     private fun anyPeriod(start: String) {
         answers["/api/periods/$start/summary?by=fortnight"] = file("summary-fortnight")
@@ -49,6 +51,7 @@ class SummaryReaderTest {
     }
 
     private val december = Summary(
+        demo = true,
         grouping = Grouping.FORTNIGHT,
         start = LocalDate.of(2026, 12, 1), end = LocalDate.of(2026, 12, 15),
         previous = LocalDate.of(2026, 11, 16), next = null,
@@ -114,10 +117,32 @@ class SummaryReaderTest {
     }
 
     @Test
-    fun realDataIsNeverAskedFor() {
+    fun withoutAConnectionRealDataIsNeverAskedFor() {
         answers["/api/source"] = """{"demo": false}"""
         assertEquals(Reading(problem = R.string.error_not_demo), reader.read(Grouping.FORTNIGHT, null))
         assertEquals(listOf("/api/source"), asked)
+    }
+
+    @Test
+    fun withTheKeyRealDataIsReadAndNotCalledDemo() {
+        answers["/api/source"] = """{"demo": false}"""
+        assertEquals(Reading(december.copy(demo = false)), real.read(Grouping.FORTNIGHT, null))
+    }
+
+    @Test
+    fun theCopyOfOneDashboardIsNeverShownAsTheOther() {
+        reader.read(Grouping.FORTNIGHT, null) // the demo
+        connected = false
+        assertEquals(Reading(problem = R.string.error_connection), real.read(Grouping.FORTNIGHT, null))
+    }
+
+    @Test
+    fun aRejectedKeyErasesTheSavedFigures() {
+        Grouping.entries.forEach { real.read(it, null) }
+        assertEquals(2, folder.root.listFiles()!!.size)
+        keyAccepted = false
+        assertEquals(Reading(problem = R.string.error_key), real.read(Grouping.FORTNIGHT, null))
+        assertEquals(0, folder.root.listFiles()!!.size)
     }
 
     @Test

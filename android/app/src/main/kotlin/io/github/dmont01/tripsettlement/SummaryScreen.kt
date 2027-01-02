@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,8 +45,24 @@ fun SummaryScreen(
     onRetry: () -> Unit,
     onGrouping: (Grouping) -> Unit,
     onPeriod: (LocalDate) -> Unit,
+    onConnection: () -> Unit,
 ) {
     val (summary, savedAt, problem) = state.reading
+    Page {
+        Header(summary)
+        GroupingChoice(state.grouping, onGrouping)
+        if (summary != null) PeriodButtons(summary, enabled = !state.loading, onPeriod)
+        if (state.loading) Note(stringResource(R.string.loading))
+        if (savedAt != null) Note(stringResource(R.string.saved_notice, formatMoment(savedAt)))
+        if (problem != null && !state.loading) Problem(stringResource(problem), onRetry)
+        if (summary != null) Tiles(summary)
+        TextButton(onConnection) { Text(stringResource(R.string.connection)) }
+    }
+}
+
+/** The background, the orange line and the margins that every screen shares. */
+@Composable
+fun Page(content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -61,16 +78,20 @@ fun SummaryScreen(
                 .fillMaxWidth()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Header(summary)
-            GroupingChoice(state.grouping, onGrouping)
-            if (summary != null) PeriodButtons(summary, enabled = !state.loading, onPeriod)
-            if (state.loading) Note(stringResource(R.string.loading))
-            if (savedAt != null) Note(stringResource(R.string.saved_notice, formatMoment(savedAt)))
-            if (problem != null && !state.loading) Problem(stringResource(problem), onRetry)
-            if (summary != null) Tiles(summary)
-        }
+            content = content,
+        )
     }
+}
+
+@Composable
+fun Title(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.semantics { heading() },
+        color = MaterialTheme.colorScheme.onBackground,
+        style = MaterialTheme.typography.headlineMedium,
+        fontWeight = FontWeight.SemiBold,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -105,7 +126,7 @@ private fun PeriodButtons(summary: Summary, enabled: Boolean, onPeriod: (LocalDa
 }
 
 @Composable
-private fun Note(text: String) {
+fun Note(text: String) {
     Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 }
 
@@ -154,13 +175,7 @@ private fun Tiles(summary: Summary) {
 @Composable
 private fun Header(summary: Summary?) {
     Column(Modifier.padding(vertical = 8.dp)) {
-        Text(
-            text = stringResource(R.string.summary_title),
-            modifier = Modifier.semantics { heading() },
-            color = MaterialTheme.colorScheme.onBackground,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.SemiBold,
-        )
+        Title(stringResource(R.string.summary_title))
         if (summary != null) {
             val name = stringResource(if (summary.grouping == Grouping.MONTH) R.string.month else R.string.fortnight)
             Text(
@@ -168,11 +183,7 @@ private fun Header(summary: Summary?) {
                 color = MaterialTheme.colorScheme.onBackground,
                 style = MaterialTheme.typography.titleMedium,
             )
-            Text(
-                text = stringResource(R.string.demo_notice),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            if (summary.demo) Note(stringResource(R.string.demo_notice))
         }
     }
 }
