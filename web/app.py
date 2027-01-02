@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -36,6 +35,7 @@ from settlement.table import SheetError
 from settlement.tolls import compare_tolls, read_tolls
 from settlement.trips import Trip, load_rates, load_trips, save_trips
 from web import gmail, gps
+from web.access import RequireKey
 from web.source import Source, SourceError, load_source, saved_tabs
 from web.storage import load_invoices, load_mail_checks, save_invoices, save_mail_check, save_tabs
 
@@ -47,8 +47,8 @@ app = FastAPI(title="Trip Settlement Dashboard")
 # The demo is the default. Private data must be asked for: TRIP_DATA=private
 source = load_source(os.environ.get("TRIP_DATA", "demo"))
 if not source.demo:
-    # There is no login, so real data is only served to this computer.
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    # Real data is for this computer. From outside, only the summary and only with the key.
+    app.add_middleware(RequireKey, folder=source.folder)
 
 
 @app.middleware("http")
