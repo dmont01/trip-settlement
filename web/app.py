@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from settlement.credits import credit_statuses
-from settlement.day import day_report, day_to_show
+from settlement.day import day_reports, day_to_show
 from settlement.expenses import Expense, expense_total, expenses_between, totals_by_kind
 from settlement.fleet import vehicle_results
 from settlement.invoices import Invoice, InvoiceError, billed_by_vehicle, fills_with_invoices, read_invoice
@@ -163,8 +163,19 @@ def last_day() -> dict:
     return {
         "updated_at": _updated_at(),
         "yesterday": day == today - timedelta(days=1),
-        "report": day and day_report(trips, read_tolls(invoices)[0], mileage, day),
+        "report": day and _day_reports(day, day)[0],
     }
+
+
+def _day_reports(start: date, end: date, plate: str | None = None, mismatched: bool = False) -> list[dict]:
+    tolls = read_tolls(invoices)[0]
+    return day_reports(_all_trips(), tolls, mileage, records.fills, invoices, start, end, plate, mismatched)
+
+
+@app.get("/api/days")
+def list_days(start: date, end: date, plate: str | None = None, mismatched: bool = False) -> dict:
+    """The records of each day, newest first, and the vehicles to choose from."""
+    return {"plates": sorted(_plates()), "days": _day_reports(start, end, plate, mismatched)}
 
 
 @app.get("/api/periods")

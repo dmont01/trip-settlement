@@ -1,0 +1,162 @@
+{
+  "plates": [
+    "DEMO-01",
+    "DEMO-02",
+    "DEMO-03",
+    "DEMO-04"
+  ],
+  "days": [
+    {
+      "day": "2026-12-12",
+      "trips": 3,
+      "pending": 0,
+      "km": 542,
+      "km_missing": 1,
+      "noted": 234000,
+      "billed": 170100,
+      "fuel_noted": 1557872,
+      "fuel_billed": null,
+      "fuel_without_plate": 0,
+      "vehicles": [
+        {
+          "plate": "DEMO-01",
+          "trips": 1,
+          "pending": 0,
+          "km": 270,
+          "noted": 72000,
+          "noted_passes": 4,
+          "billed": 68300,
+          "passes": 4,
+          "state": "compared",
+          "fuel": {
+            "noted": 710713,
+            "noted_gallons": 64.3,
+            "billed": null,
+            "billed_gallons": null,
+            "state": "no_invoice"
+          }
+        },
+        {
+          "plate": "DEMO-02",
+          "trips": 1,
+          "pending": 0,
+          "km": 272,
+          "noted": 108000,
+          "noted_passes": 6,
+          "billed": 101800,
+          "passes": 6,
+          "state": "compared",
+          "fuel": {
+            "noted": 847159,
+            "noted_gallons": 76.7,
+            "billed": null,
+            "billed_gallons": null,
+            "state": "no_invoice"
+          }
+        },
+        {
+          "plate": "DEMO-04",
+          "trips": 1,
+          "pending": 0,
+          "km": null,
+          "noted": 54000,
+          "noted_passes": 3,
+          "billed": 0,
+          "passes": 0,
+          "state": "no_invoices",
+          "fuel": null
+        }
+      ]
+    },
+    {
+      "day": "2026-12-11",
+      "trips": 2,
+      "pending": 0,
+      "km": null,
+      "km_missing": 2,
+      "noted": 108000,
+      "billed": 0,
+      "fuel_noted": null,
+      "fuel_billed": null,
+      "fuel_without_plate": 0,
+      "vehicles": [
+        {
+          "plate": "DEMO-03",
+          "trips": 1,
+          "pending": 0,
+          "km": null,
+          "noted": 108000,
+          "noted_passes": 6,
+          "billed": 0,
+          "passes": 0,
+          "state": "no_invoices",
+          "fuel": null
+        },
+        {
+          "plate": "DEMO-04",
+          "trips": 1,
+          "pending": 0,
+          "km": null,
+          "noted": 0,
+          "noted_passes": 0,
+          "billed": 0,
+          "passes": 0,
+          "state": "none",
+          "fuel": null
+        }
+      ]
+    },
+    {
+      "day": "2026-12-10",
+      "trips": 1,
+      "pending": 0,
+      "km": 276,
+      "km_missing": 0,
+      "noted": 108000,
+      "billed": 101800,
+      "fuel_noted": null,
+      "fuel_billed": null,
+      "fuel_without_plate": 0,
+      "vehicles": [
+        {
+          "plate": "DEMO-02",
+          "trips": 1,
+          "pending": 0,
+          "km": 276,
+          "noted": 108000,
+          "noted_passes": 6,
+          "billed": 101800,
+          "passes": 6,
+          "state": "compared",
+          "fuel": null
+        }
+      ]
+    },
+    {
+      "day": "2026-12-09",
+      "trips": 1,
+      "pending": 0,
+      "km": 200,
+      "km_missing": 0,
+      "noted": 54000,
+      "billed": 50900,
+      "fuel_noted": null,
+      "fuel_billed": null,
+      "fuel_without_plate": 0,
+      "vehicles": [
+        {
+          "plate": "DEMO-01",
+          "trips": 1,
+          "pending": 0,
+          "km": 200,
+          "noted": 54000,
+          "noted_passes": 3,
+          "billed": 50900,
+          "passes": 3,
+          "state": "compared",
+          "fuel": null
+        }
+      ]
+    }
+  ]
+}

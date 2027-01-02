@@ -17,6 +17,7 @@ client = TestClient(app)
 
 def demo_answers() -> dict:
     answers = {"source.json": client.get("/api/source").json(), "day.json": client.get("/api/day").json()}
+    answers["days.json"] = client.get("/api/days?start=2026-12-09&end=2026-12-12").json()
     for by in ("fortnight", "month"):
         periods = client.get(f"/api/periods?by={by}").json()
         answers[f"periods-{by}.json"] = periods

@@ -4,8 +4,9 @@ from datetime import date, datetime
 
 from fastapi.testclient import TestClient
 
-from settlement.day import day_report, day_to_show
-from settlement.fuel import DayMileage
+from settlement.day import day_reports, day_to_show
+from settlement.fuel import DayMileage, Fill
+from settlement.invoices import Invoice
 from settlement.rates import DriverRate
 from settlement.summary import settle
 from settlement.tolls import Toll
@@ -23,6 +24,19 @@ def trips(*rows):
         [Trip(f"T{n}", day, plate, "Ana", "Ana", "C", "O", "D", 100_000, 0, tolls, 0, toll_count=count)
          for n, (day, plate, tolls, count) in enumerate(rows)],
         [DriverRate("*", 1, date(2026, 1, 1))])
+
+
+def day_report(items, tolls=(), mileage=(), day=DAY, fills=(), invoices=(), **filters):
+    [report] = day_reports(items, tolls, mileage, fills, invoices, day, day, **filters)
+    return report
+
+
+def fill(plate, amount, gallons, day=DAY):
+    return Fill(day, plate, gallons, None, amount)
+
+
+def bill(plate, amount, gallons, day=DAY):
+    return Invoice(f"{plate}{amount}", "F1", day, "Demo", amount, "ACPM", plate, gallons)
 
 
 def toll(plate, amount, day=DAY):
@@ -53,7 +67,7 @@ def test_written_and_billed_tolls_stay_in_their_own_columns():
     bills = [toll("AAA111", 15_000), toll("AAA111", 15_000), toll("AAA111", 12_000), toll("AAA111", 77_000, date(2026, 12, 30))]
     report = day_report(items, bills, [], DAY)
     first, second = report["vehicles"]
-    assert first == {"plate": "AAA111", "trips": 2, "km": None, "noted": 40_000, "noted_passes": 3,
+    assert first == {"plate": "AAA111", "trips": 2, "pending": 0, "km": None, "fuel": None, "noted": 40_000, "noted_passes": 3,
                      "billed": 42_000, "passes": 3, "state": "compared"}
     assert (second["noted"], second["billed"], second["state"]) == (20_000, 0, "no_invoices")
     assert (report["trips"], report["noted"], report["billed"]) == (3, 60_000, 42_000)
@@ -79,6 +93,48 @@ def test_a_pending_trip_has_unknown_tolls_and_not_zero():
     assert (report["trips"], report["pending"], report["noted"]) == (1, 1, None)
     report = day_report(trips((DAY, "AAA111", None, None), (DAY, "BBB222", 9_000, 1)), [], [], DAY)
     assert (report["noted"], [row["noted"] for row in report["vehicles"]]) == (9_000, [None, 9_000])
+
+
+def test_written_and_billed_fuel_are_compared():
+    items = trips((DAY, "AAA111", 0, 0), (DAY, "BBB222", 0, 0), (DAY, "CCC333", 0, 0), (DAY, "DDD444", 0, 0))
+    fills = [fill("AAA111", 100_000, 9_000), fill("AAA111", 50_000, 4_469), fill("BBB222", 80_000, 7_000), fill("CCC333", 1, 1)]
+    bills = [bill("AAA111", 150_000, 13_469), bill("BBB222", 90_000, 8_000), bill("EEE555", 70_000, 6_000),
+             bill("", 60_000, 5_000), bill("AAA111", 999, 0)]  # the last one is not fuel
+    report = day_report(items, fills=fills, invoices=bills)
+    fuel = {row["plate"]: row["fuel"] for row in report["vehicles"]}
+    assert fuel["AAA111"] == {
+        "noted": 150_000, "noted_gallons": 13.5, "billed": 150_000, "billed_gallons": 13.5, "state": "same"}
+    assert [fuel[plate] and fuel[plate]["state"] for plate in ("BBB222", "CCC333", "DDD444", "EEE555")] == [
+        "different", "no_invoice", None, "not_noted"]
+    assert (fuel["CCC333"]["billed"], fuel["EEE555"]["noted"]) == (None, None)  # unknown, not zero
+    assert (report["fuel_noted"], report["fuel_billed"], report["fuel_without_plate"]) == (230_001, 310_000, 1)
+
+
+def test_days_come_newest_first_and_only_those_with_something():
+    found = day_reports(on(1, 5, 9), [toll("AAA111", 1, date(2026, 12, 7))], [], [], [], date(2026, 12, 5), DAY)
+    assert [report["day"].day for report in found] == [9, 7, 5]
+
+
+def test_one_vehicle_can_be_chosen_and_the_totals_are_its_own():
+    items = trips((DAY, "AAA111", 30_000, 2), (DAY, "BBB222", 20_000, 1))
+    report = day_report(items, invoices=[bill("", 60_000, 5_000)], plate="BBB222")
+    assert [row["plate"] for row in report["vehicles"]] == ["BBB222"]
+    assert (report["trips"], report["noted"], report["fuel_without_plate"]) == (1, 20_000, 0)
+    assert day_reports(items, [], [], [], [], DAY, DAY, plate="ZZZ999") == []
+
+
+def test_only_the_tolls_that_do_not_match_can_be_chosen():
+    items = trips((DAY, "AAA111", 30_000, 1), (DAY, "BBB222", 20_000, 1), (DAY, "CCC333", 0, 0),
+                  (DAY, "DDD444", None, None), (DAY, "EEE555", 10_000, 1))
+    report = day_report(items, [toll("AAA111", 30_000), toll("BBB222", 19_000)], mismatched=True)
+    assert [row["plate"] for row in report["vehicles"]] == ["BBB222", "DDD444", "EEE555"]
+
+
+def test_the_api_lists_the_days_of_the_demo():
+    answer = client.get("/api/days?start=2026-12-01&end=2026-12-12&plate=DEMO-02").json()
+    assert "DEMO-02" in answer["plates"]
+    assert answer["days"] and {row["plate"] for day in answer["days"] for row in day["vehicles"]} == {"DEMO-02"}
+    assert client.get("/api/days?start=x&end=2026-12-12").status_code == 422
 
 
 def test_the_demo_shows_its_last_day(monkeypatch):
