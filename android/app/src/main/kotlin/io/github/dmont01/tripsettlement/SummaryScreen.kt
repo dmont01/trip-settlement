@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,14 +23,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun SummaryScreen(summary: Summary) {
+fun SummaryScreen(state: SummaryState, onRetry: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -46,41 +49,63 @@ fun SummaryScreen(summary: Summary) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Header(summary)
-            Tile(
-                label = stringResource(R.string.net_with_margin, summary.marginPercent),
-                value = formatPesos(summary.net),
-                change = summary.changes.net,
-                changeColor = judged(summary.changes.net),
-                valueStyle = MaterialTheme.typography.displaySmall,
-                valueColor = if (summary.net < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-            )
-            Tile(
-                label = stringResource(R.string.gross),
-                value = formatPesos(summary.gross),
-                change = summary.changes.gross,
-                changeColor = judged(summary.changes.gross),
-            )
-            // More trips usually means more fuel, so a cost change is shown without judging it.
-            Tile(
-                label = stringResource(R.string.costs),
-                value = formatPesos(summary.costs),
-                change = summary.changes.costs,
-                changeColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            val trips = stringResource(R.string.trips)
-            Tile(
-                label = if (summary.pendingTrips > 0) "$trips · ${formatPending(summary.pendingTrips)}" else trips,
-                value = summary.trips.toString(),
-                change = summary.changes.trips,
-                changeColor = judged(summary.changes.trips),
-            )
+            Header((state as? SummaryState.Ready)?.summary)
+            when (state) {
+                SummaryState.Loading -> Text(
+                    text = stringResource(R.string.loading),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                is SummaryState.Failed -> Problem(stringResource(state.message), onRetry)
+                is SummaryState.Ready -> Tiles(state.summary)
+            }
         }
     }
 }
 
 @Composable
-private fun Header(summary: Summary) {
+private fun Problem(message: String, onRetry: () -> Unit) {
+    Text(
+        text = message,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, // read aloud when it appears
+        color = MaterialTheme.colorScheme.error,
+    )
+    Button(onRetry) { Text(stringResource(R.string.retry)) }
+}
+
+@Composable
+private fun Tiles(summary: Summary) {
+    Tile(
+        label = stringResource(R.string.net_with_margin, summary.marginPercent),
+        value = formatPesos(summary.net),
+        change = summary.changes.net,
+        changeColor = judged(summary.changes.net),
+        valueStyle = MaterialTheme.typography.displaySmall,
+        valueColor = if (summary.net < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+    )
+    Tile(
+        label = stringResource(R.string.gross),
+        value = formatPesos(summary.gross),
+        change = summary.changes.gross,
+        changeColor = judged(summary.changes.gross),
+    )
+    // More trips usually means more fuel, so a cost change is shown without judging it.
+    Tile(
+        label = stringResource(R.string.costs),
+        value = formatPesos(summary.costs),
+        change = summary.changes.costs,
+        changeColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    val trips = stringResource(R.string.trips)
+    Tile(
+        label = if (summary.pendingTrips > 0) "$trips · ${formatPending(summary.pendingTrips)}" else trips,
+        value = summary.trips.toString(),
+        change = summary.changes.trips,
+        changeColor = judged(summary.changes.trips),
+    )
+}
+
+@Composable
+private fun Header(summary: Summary?) {
     Column(Modifier.padding(vertical = 8.dp)) {
         Text(
             text = stringResource(R.string.summary_title),
@@ -89,16 +114,18 @@ private fun Header(summary: Summary) {
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.SemiBold,
         )
-        Text(
-            text = stringResource(R.string.fortnight, formatPeriod(summary.start, summary.end)),
-            color = MaterialTheme.colorScheme.onBackground,
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            text = stringResource(R.string.sample_notice),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        if (summary != null) {
+            Text(
+                text = stringResource(R.string.fortnight, formatPeriod(summary.start, summary.end)),
+                color = MaterialTheme.colorScheme.onBackground,
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(R.string.demo_notice),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
     }
 }
 

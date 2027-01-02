@@ -1,0 +1,9 @@
+{
+  "demo": true,
+  "logo": false,
+  "gps": false,
+  "personal": true,
+  "gmail": [],
+  "mail_checks": {},
+  "invoice_sheet": false
+}

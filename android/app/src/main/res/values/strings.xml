@@ -2,9 +2,15 @@
     <string name="app_name">Trip Settlement</string>
     <string name="summary_title">Resultado de viajes</string>
     <string name="fortnight">Quincena %1$s</string>
-    <string name="sample_notice">Datos inventados</string>
+    <string name="demo_notice">Datos ficticios de demostración</string>
     <string name="net_with_margin">Utilidad neta · margen %1$d %%</string>
     <string name="gross">Ingresos</string>
     <string name="costs">Costos</string>
     <string name="trips">Viajes</string>
+    <string name="loading">Cargando el resumen…</string>
+    <string name="retry">Reintentar</string>
+    <string name="error_connection">No se pudo conectar con el dashboard. Comprueba que está abierto en el computador.</string>
+    <string name="error_answer">El dashboard respondió algo que la app no entiende. Puede que falte actualizar la app.</string>
+    <string name="error_no_trips">El dashboard todavía no tiene viajes.</string>
+    <string name="error_not_demo">Este dashboard muestra datos reales. Por ahora la app solo funciona con la demo.</string>
 </resources>
