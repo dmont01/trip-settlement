@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -21,9 +22,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-/** Trips, kilometers, and the tolls written next to those billed, one row per vehicle. */
+/** One day: trips, kilometers, and the tolls and fuel written next to those billed, per vehicle. */
 @Composable
-fun DayCard(report: DayReport, yesterday: Boolean) {
+fun DayCard(report: DayReport, title: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -31,7 +32,7 @@ fun DayCard(report: DayReport, yesterday: Boolean) {
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = stringResource(if (yesterday) R.string.yesterday else R.string.last_day, formatDay(report.day)),
+                text = title,
                 modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -44,28 +45,44 @@ fun DayCard(report: DayReport, yesterday: Boolean) {
                 Figure(stringResource(R.string.kilometers), formatKm(report.km), Modifier.weight(1f))
             }
             if (report.km != null && report.kmMissing > 0) Note(stringResource(R.string.km_missing, report.kmMissing))
-            Columns(
-                stringResource(R.string.vehicle), stringResource(R.string.tolls_noted),
-                stringResource(R.string.tolls_billed), MaterialTheme.colorScheme.onSurfaceVariant)
-            report.vehicles.forEach { vehicle ->
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Column(Modifier.semantics(mergeDescendants = true) {}) {
-                    Columns(
-                        vehicle.plate, formatTolls(vehicle.notedCount, vehicle.noted),
-                        formatTolls(vehicle.billedCount, vehicle.billed))
-                    val (words, color) = comparison(vehicle)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Note("${formatTrips(vehicle.trips)} · ${formatKm(vehicle.km)}")
-                        Text(
-                            words, Modifier.weight(1f), color,
-                            style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.End)
-                    }
-                }
-            }
+            if (report.fuelWithoutPlate > 0) Note(stringResource(R.string.fuel_without_plate, report.fuelWithoutPlate))
+            Columns("", stringResource(R.string.noted), stringResource(R.string.billed), MaterialTheme.colorScheme.onSurfaceVariant)
+            report.vehicles.forEach { Vehicle(it) }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Columns(
-                stringResource(R.string.total), formatTolls(null, report.noted),
-                formatTolls(null, report.billed), weight = FontWeight.SemiBold)
+                stringResource(R.string.total_tolls), formatAmount(report.noted),
+                formatPesos(report.billed), weight = FontWeight.SemiBold)
+            if (report.fuelNoted != null || report.fuelBilled != null) Columns(
+                stringResource(R.string.total_fuel), formatAmount(report.fuelNoted),
+                formatAmount(report.fuelBilled), weight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+private fun Vehicle(vehicle: VehicleDay) {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    // One single item for screen readers: the vehicle with all its figures.
+    Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(vehicle.plate, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Note("${formatTrips(vehicle.trips)} · ${formatKm(vehicle.km)}")
+        }
+        if (vehicle.state == TollState.NONE && vehicle.noted != null) {
+            Note(stringResource(R.string.tolls_none))
+        } else {
+            Columns(stringResource(R.string.tolls), formatAmount(vehicle.noted), formatPesos(vehicle.billed))
+            Details(tollWords(vehicle), vehicle.notedCount?.let(::formatTollCount), formatTollCount(vehicle.billedCount))
+        }
+        val fuel = vehicle.fuel
+        if (fuel == null) {
+            Note(stringResource(R.string.fuel_none))
+        } else {
+            Columns(stringResource(R.string.fuel), formatAmount(fuel.noted), formatAmount(fuel.billed))
+            Details(fuelWords(fuel.state), fuel.notedGallons?.let(::formatGallons), fuel.billedGallons?.let(::formatGallons))
         }
     }
 }
@@ -82,30 +99,47 @@ private fun Figure(label: String, value: String, modifier: Modifier) {
 private fun Columns(
     first: String, noted: String, billed: String,
     color: Color = MaterialTheme.colorScheme.onSurface, weight: FontWeight? = null,
-) {
+) = Cells(first, color, noted, billed, color, weight)
+
+/** Under the money: whether it agrees, and how many tolls or gallons. */
+@Composable
+private fun Details(words: Pair<Int, Judgement>, noted: String?, billed: String?) {
+    val neutral = MaterialTheme.colorScheme.onSurfaceVariant
+    val color = when (words.second) {
+        Judgement.GOOD -> MaterialTheme.colorScheme.tertiary
+        Judgement.REVIEW -> MaterialTheme.colorScheme.error
+        Judgement.WAIT -> neutral
+    }
+    Cells(stringResource(words.first), color, noted.orEmpty(), billed.orEmpty(), neutral, null)
+}
+
+@Composable
+private fun Cells(first: String, firstColor: Color, noted: String, billed: String, color: Color, weight: FontWeight?) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val style = MaterialTheme.typography.bodyMedium
-        Text(first, Modifier.weight(0.8f), color, style = style, fontWeight = weight)
+        Text(first, Modifier.weight(1.1f), firstColor, style = style, fontWeight = weight)
         Text(noted, Modifier.weight(1f), color, style = style, fontWeight = weight, textAlign = TextAlign.End)
         Text(billed, Modifier.weight(1f), color, style = style, fontWeight = weight, textAlign = TextAlign.End)
     }
 }
 
-/** Red only for what needs a review. An invoice can arrive later, so its absence is not an error yet. */
-@Composable
-private fun comparison(vehicle: VehicleDay): Pair<String, Color> {
-    val good = MaterialTheme.colorScheme.tertiary
-    val bad = MaterialTheme.colorScheme.error
-    val neutral = MaterialTheme.colorScheme.onSurfaceVariant
-    val (words, color) = when {
-        vehicle.noted == null -> R.string.tolls_not_noted to neutral
-        vehicle.state == TollState.COMPARED && vehicle.noted == vehicle.billed -> R.string.tolls_same to good
-        vehicle.state == TollState.COMPARED -> R.string.tolls_different to bad
-        vehicle.state == TollState.FEWER -> R.string.tolls_fewer to neutral
-        vehicle.state == TollState.MORE -> R.string.tolls_more to bad
-        vehicle.state == TollState.NO_INVOICES -> R.string.tolls_no_invoices to neutral
-        vehicle.state == TollState.NOT_NOTED -> R.string.tolls_not_noted to bad
-        else -> R.string.tolls_none to neutral
-    }
-    return stringResource(words) to color
+/** An invoice can arrive later and a note can be written later: that is waiting, not an error. */
+private enum class Judgement { GOOD, WAIT, REVIEW }
+
+private fun tollWords(vehicle: VehicleDay): Pair<Int, Judgement> = when {
+    vehicle.noted == null -> R.string.tolls_not_noted to Judgement.WAIT
+    vehicle.state == TollState.COMPARED && vehicle.noted == vehicle.billed -> R.string.same to Judgement.GOOD
+    vehicle.state == TollState.COMPARED -> R.string.different to Judgement.REVIEW
+    vehicle.state == TollState.FEWER -> R.string.tolls_fewer to Judgement.WAIT
+    vehicle.state == TollState.MORE -> R.string.tolls_more to Judgement.REVIEW
+    vehicle.state == TollState.NO_INVOICES -> R.string.tolls_no_invoices to Judgement.WAIT
+    vehicle.state == TollState.NOT_NOTED -> R.string.tolls_not_noted to Judgement.REVIEW
+    else -> R.string.tolls_none to Judgement.WAIT
+}
+
+private fun fuelWords(state: FuelState): Pair<Int, Judgement> = when (state) {
+    FuelState.SAME -> R.string.same to Judgement.GOOD
+    FuelState.DIFFERENT -> R.string.different to Judgement.REVIEW
+    FuelState.NO_INVOICE -> R.string.fuel_no_invoice to Judgement.WAIT
+    FuelState.NOT_NOTED -> R.string.fuel_not_noted to Judgement.WAIT
 }

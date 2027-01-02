@@ -56,7 +56,8 @@ class SummaryReaderTest {
         updatedAt = null, yesterday = false,
         report = DayReport(
             LocalDate.of(2026, 12, 15), trips = 1, pending = 1, km = null, kmMissing = 1, noted = null, billed = 0,
-            vehicles = listOf(VehicleDay("DEMO-03", 1, null, null, null, 0, 0, TollState.NONE)),
+            fuelNoted = null, fuelBilled = null, fuelWithoutPlate = 0,
+            vehicles = listOf(VehicleDay("DEMO-03", 1, null, null, null, 0, 0, TollState.NONE, fuel = null)),
         ),
     )
 
@@ -164,6 +165,37 @@ class SummaryReaderTest {
         assertEquals(DayAnswer(LocalDateTime.of(2027, 1, 1, 15, 3), yesterday = true, report = null), day)
         now = savedAt.plusDays(1) // the same copy, opened the next day
         assertEquals(false, reader.read(Grouping.FORTNIGHT, null).day!!.yesterday)
+    }
+
+    private val week = RecordsFilter(LocalDate.of(2026, 12, 9), LocalDate.of(2026, 12, 12))
+
+    @Test
+    fun theRecordsAreReadDayByDay() {
+        answers["/api/days?start=2026-12-09&end=2026-12-12&mismatched=false"] = file("days")
+        val records = reader.records(week).records!!
+        assertEquals(listOf("DEMO-01", "DEMO-02", "DEMO-03", "DEMO-04"), records.plates)
+        assertEquals(listOf(12, 11, 10, 9), records.days.map { it.day.dayOfMonth })
+        assertEquals(
+            FuelDay(710_713, 64.3, null, null, FuelState.NO_INVOICE),
+            records.days.first().vehicles.first().fuel,
+        )
+    }
+
+    @Test
+    fun theFiltersTravelInTheQuestion() {
+        answers["/api/days?start=2026-12-09&end=2026-12-12&plate=A+%261&mismatched=true"] = file("days")
+        assertNull(reader.records(week.copy(plate = "A &1", onlyMismatched = true)).problem)
+    }
+
+    @Test
+    fun theRecordsAreNotKeptAndFollowTheSameRules() {
+        connected = false
+        assertEquals(RecordsReading(problem = R.string.error_connection), reader.records(week))
+        connected = true
+        answers["/api/source"] = """{"demo": false}"""
+        asked.clear()
+        assertEquals(RecordsReading(problem = R.string.error_not_demo), reader.records(week))
+        assertEquals(listOf("/api/source"), asked)
     }
 
     @Test

@@ -3,6 +3,7 @@ package io.github.dmont01.tripsettlement
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 import java.time.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -32,8 +33,7 @@ class DashboardApi(
      * Blocks while it waits for the network.
      */
     fun summary(grouping: Grouping, day: LocalDate? = null): Summary {
-        val demo = read<SourceAnswer>("/api/source").demo
-        if (!demo && onlyDemo) throw NotDemoException()
+        val demo = checkSource()
         val periods = read<List<PeriodAnswer>>("/api/periods?by=${grouping.code}") // oldest first
         if (periods.isEmpty()) throw NoTripsException()
         val starts = periods.map { LocalDate.parse(it.start) }
@@ -54,6 +54,19 @@ class DashboardApi(
             pendingTrips = answer.totals.pending,
             changes = answer.changes,
         )
+    }
+
+    /** Nothing else is asked for until it is known whose data it is. */
+    private fun checkSource(): Boolean {
+        val demo = read<SourceAnswer>("/api/source").demo
+        if (!demo && onlyDemo) throw NotDemoException()
+        return demo
+    }
+
+    fun records(filter: RecordsFilter): Records {
+        checkSource()
+        val plate = filter.plate?.let { "&plate=" + URLEncoder.encode(it, "UTF-8") }.orEmpty()
+        return read("/api/days?start=${filter.start}&end=${filter.end}$plate&mismatched=${filter.onlyMismatched}")
     }
 
     /** Yesterday or, without trips, the last day that has them. */

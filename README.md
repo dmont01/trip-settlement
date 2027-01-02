@@ -23,14 +23,15 @@ optional, run only when a button is pressed, and are turned off in the demo.
 ## Android app
 
 The summary is also an Android app (Android 9 or later). It starts with the last day: trips,
-kilometers, and the tolls written down next to those invoiced. It is read-only: the server does
+kilometers, and the tolls and fuel written down next to those invoiced. Earlier days can be
+filtered by dates, by vehicle, or by tolls that do not match. It is read-only: the server does
 every calculation. The last summary is kept encrypted to see it without a connection, and real data can
 only be read from another device with an access key.
 
 <p>
-  <img src="docs/images/android-fortnight.png" width="230" alt="The last day with its tolls, written and invoiced, above the summary of the fortnight">
+  <img src="docs/images/android-day.png" width="230" alt="The last day: trips, kilometers, and tolls and fuel, written and invoiced, per vehicle">
+  <img src="docs/images/android-records.png" width="230" alt="Earlier days, filtered by dates, by vehicle and by tolls that do not match">
   <img src="docs/images/android-month.png" width="230" alt="Summary of a month in dark mode: net profit, income, costs and trips, each with its change">
-  <img src="docs/images/android-offline.png" width="230" alt="Without a connection, the last saved summary with its date">
 </p>
 
 ## Built with
