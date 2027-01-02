@@ -9,7 +9,7 @@ from web import app as web_app
 from web.access import FILE, RequireKey, create_key
 
 PERIOD = "/api/periods/2026-12-01/summary"
-SUMMARY = ["/api/source", "/api/day", "/api/periods", "/api/periods?by=month", PERIOD]
+SUMMARY = ["/api/source", "/api/day", "/api/days?start=2026-12-01&end=2026-12-15", "/api/periods", "/api/periods?by=month", PERIOD]
 PHONE = "https://computer.example.ts.net"
 
 

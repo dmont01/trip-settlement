@@ -13,6 +13,8 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.io.File
 
+enum class Screen { HOME, RECORDS, SUMMARY, CONNECTION }
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -20,21 +22,23 @@ class MainActivity : ComponentActivity() {
         val folder = applicationContext.noBackupFilesDir // never goes to a backup
         setContent {
             val model = viewModel { summaryModel(folder, DeviceCipher()) }
-            var connecting by rememberSaveable { mutableStateOf(false) }
+            var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
             LifecycleStartEffect(model) {
                 model.refresh()
                 onStopOrDispose {}
             }
             TripSettlementTheme {
-                if (connecting) {
-                    BackHandler { connecting = false }
-                    ConnectionScreen(
+                val goHome = { screen = Screen.HOME }
+                BackHandler(enabled = screen != Screen.HOME, goHome)
+                when (screen) {
+                    Screen.HOME -> HomeScreen(model.state, model::refresh) { screen = it }
+                    Screen.RECORDS -> RecordsScreen(model.records, model::search, goHome)
+                    Screen.SUMMARY -> SummaryScreen(model.state, model::refresh, model::choose, model::goTo, goHome)
+                    Screen.CONNECTION -> ConnectionScreen(
                         address = model.state.address,
-                        onConnect = { model.connect(it); connecting = false },
-                        onBack = { connecting = false },
+                        onConnect = { model.connect(it); goHome() },
+                        onBack = goHome,
                     )
-                } else {
-                    SummaryScreen(model.state, model::refresh, model::choose, model::goTo) { connecting = true }
                 }
             }
         }

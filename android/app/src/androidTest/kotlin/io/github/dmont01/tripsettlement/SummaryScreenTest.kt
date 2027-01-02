@@ -37,7 +37,7 @@ class SummaryScreenTest {
                 SummaryScreen(
                     SummaryState(grouping, reading, loading),
                     onRetry = { pressed += "retry" }, onGrouping = { pressed += it }, onPeriod = { pressed += it },
-                    onConnection = { pressed += "connection" },
+                    onBack = { pressed += "back" },
                 )
             }
         }

@@ -18,6 +18,13 @@ data class SummaryState(
     val address: String? = null, // of the real dashboard; null with the demo
 )
 
+data class RecordsState(
+    val filter: RecordsFilter,
+    val plates: List<String> = emptyList(), // kept while another search runs
+    val reading: RecordsReading = RecordsReading(),
+    val loading: Boolean = true,
+)
+
 /** Keeps what is on screen while it rotates, and what the user chose to see. */
 class SummaryViewModel(
     private val connection: SavedConnection,
@@ -26,7 +33,11 @@ class SummaryViewModel(
     var state by mutableStateOf(SummaryState())
         private set
 
+    var records by mutableStateOf<RecordsState?>(null) // null until the user opens them
+        private set
+
     private var reader: SummaryReader? = null
+    private var search: Job? = null
     private var day: LocalDate? = null // null follows the most recent period
     private var request: Job? = null
 
@@ -60,6 +71,17 @@ class SummaryViewModel(
         refresh()
     }
 
+    fun search(filter: RecordsFilter) {
+        search?.cancel()
+        records = RecordsState(filter, records?.plates.orEmpty())
+        search = viewModelScope.launch {
+            val reader = reader ?: open()
+            val reading = withContext(Dispatchers.IO) { reader.records(filter) }
+            records = records?.copy(
+                plates = reading.records?.plates ?: records?.plates.orEmpty(), reading = reading, loading = false)
+        }
+    }
+
     /** Without a connection, forget the address, the key and the saved figures: back to the demo. */
     fun connect(new: Connection?) {
         // Done before anything else, so a refresh in the middle cannot lose the key.
@@ -67,6 +89,8 @@ class SummaryViewModel(
         if (new == null) connection.delete() else connection.save(new)
         reader = readerFor(new)
         day = null
+        search?.cancel()
+        records = null
         state = SummaryState(state.grouping, address = new?.address) // no figures of the other dashboard
         refresh()
     }

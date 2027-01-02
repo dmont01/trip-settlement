@@ -1,22 +1,12 @@
 package io.github.dmont01.tripsettlement
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -26,80 +16,38 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 
+/** The figures of a fortnight or a month. */
 @Composable
 fun SummaryScreen(
     state: SummaryState,
     onRetry: () -> Unit,
     onGrouping: (Grouping) -> Unit,
     onPeriod: (LocalDate) -> Unit,
-    onConnection: () -> Unit,
+    onBack: () -> Unit,
 ) {
-    val (summary, day, savedAt, problem) = state.reading
+    val summary = state.reading.summary
     Page {
-        Column(Modifier.padding(vertical = 8.dp)) {
-            Title(stringResource(R.string.summary_title))
-            if (summary?.demo == true) Note(stringResource(R.string.demo_notice))
-            day?.updatedAt?.let { Note(stringResource(R.string.updated, formatMoment(it))) }
-        }
-        if (state.loading) Note(stringResource(R.string.loading))
-        if (savedAt != null) Note(stringResource(R.string.saved_notice, formatMoment(savedAt)))
-        if (problem != null && !state.loading) Problem(stringResource(problem), onRetry)
-        day?.report?.let { DayCard(it, day.yesterday) }
+        BackButton(onBack)
+        Title(stringResource(R.string.period_title))
+        if (summary?.demo == true) Note(stringResource(R.string.demo_notice))
+        Progress(state, onRetry)
         GroupingChoice(state.grouping, onGrouping)
         if (summary != null) {
             PeriodButtons(summary, enabled = !state.loading, onPeriod)
             PeriodName(summary)
             Tiles(summary)
         }
-        TextButton(onConnection) { Text(stringResource(R.string.connection)) }
     }
-}
-
-/** The background, the orange line and the margins that every screen shares. */
-@Composable
-fun Page(content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .safeDrawingPadding(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(Modifier.fillMaxWidth().height(4.dp).background(BrandOrange))
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .widthIn(max = 600.dp)
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = content,
-        )
-    }
-}
-
-@Composable
-fun Title(text: String) {
-    Text(
-        text = text,
-        modifier = Modifier.semantics { heading() },
-        color = MaterialTheme.colorScheme.onBackground,
-        style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.SemiBold,
-    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -131,21 +79,6 @@ private fun PeriodButtons(summary: Summary, enabled: Boolean, onPeriod: (LocalDa
             Text("${stringResource(R.string.later)} ›")
         }
     }
-}
-
-@Composable
-fun Note(text: String) {
-    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-}
-
-@Composable
-private fun Problem(message: String, onRetry: () -> Unit) {
-    Text(
-        text = message,
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, // read aloud when it appears
-        color = MaterialTheme.colorScheme.error,
-    )
-    Button(onRetry) { Text(stringResource(R.string.retry)) }
 }
 
 @Composable

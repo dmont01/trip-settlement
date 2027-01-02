@@ -36,8 +36,10 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
   por sí solas; las de combustible cuentan como tanqueo si no estaban anotadas.
 - `settlement/tolls.py`: compara los peajes anotados con los facturados. Solo informa:
   nunca cambia los viajes ni la utilidad.
-- `settlement/day.py`: viajes, kilómetros y peajes de ayer o, si no hubo viajes, del último día que
-  los tenga. Peajes anotados y facturados van en columnas separadas; un dato que falta no es cero.
+- `settlement/day.py`: viajes, kilómetros, peajes y tanqueos de cada día, con filtros. El inicio muestra
+  ayer o, si no hubo viajes, el último día que los tenga. Lo anotado y lo facturado van en columnas
+  separadas; un dato que falta no es cero. El tanqueo anotado sale de `Control Combustible`: el
+  combustible de un viaje es un costo asignado, no un tanqueo.
 - Viaje pagado tarde (`Fecha Pago`): solo el pago cambia de quincena; el ingreso y la
   utilidad siguen en la fecha del viaje.
 - `web/app.py`: rutas `/api/periods...`, por quincena o por mes
@@ -58,7 +60,7 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
   Con `TRIP_DATA=private`, Google Sheets en solo lectura, con la configuración de
   `data/private/` (ignorada por Git). Pasos en `docs/google-sheets.md`.
 - `web/access.py`: con datos reales, este computador entra sin clave; desde fuera hace falta la
-  clave de acceso y solo se puede leer el resumen y el último día. Una ruta nueva queda cerrada desde fuera.
+  clave de acceso y solo se pueden leer el resumen y los registros de cada día. Una ruta nueva queda cerrada desde fuera.
   `data/private/` guarda solo la huella de la clave. Pasos en `docs/access-key.md`.
 - `scripts/generate_demo_data.py`: regenera (sobrescribe) `data/demo/`; semilla fija.
 - `scripts/start_dashboard.py`: abre el dashboard con datos reales y el navegador; lo usa el
@@ -79,7 +81,9 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
   `DeviceCipher.kt` (último resumen de quincena y de mes, cifrado y fuera de las copias de
   seguridad; cada copia sabe de qué dashboard es, y se borra si la clave ya no sirve),
   `SummaryViewModel.kt` (lo elegido), `Summary.kt` (datos), `Format.kt` (textos),
-  `Day.kt` y `DayCard.kt` (el último día), `SummaryScreen.kt` (pantalla) y `Theme.kt` (los colores de `web/static/style.css`: cambiar
+  `Day.kt` y `DayCard.kt` (un día), `HomeScreen.kt` (inicio: el último día y los botones),
+  `RecordsScreen.kt` (días anteriores con filtros; no se guardan en el celular), `SummaryScreen.kt`
+  (quincena o mes), `Page.kt` (piezas comunes) y `Theme.kt` (los colores de `web/static/style.css`: cambiar
   ambos juntos).
 - `tests/test_android_contract.py`: avisa si cambia la API que usa la app.
 

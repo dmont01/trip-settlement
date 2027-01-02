@@ -35,12 +35,12 @@ fun formatDay(day: LocalDate): String = "${day.dayOfMonth} ${MONTHS[day.monthVal
 
 fun formatTrips(count: Int): String = "$count ${if (count == 1) "viaje" else "viajes"}"
 
-/** How many tolls and their money: "3 · $ 45.000". Without writing them down, they are not zero. */
-fun formatTolls(count: Int?, amount: Long?): String = when {
-    amount == null -> "Sin dato"
-    count == null || count == 0 && amount > 0 -> formatPesos(amount)
-    else -> "$count · ${formatPesos(amount)}"
-}
+/** Without writing it down, it is not zero. */
+fun formatAmount(amount: Long?): String = if (amount == null) "Sin dato" else formatPesos(amount)
+
+fun formatTollCount(count: Int): String = "$count ${if (count == 1) "peaje" else "peajes"}"
+
+fun formatGallons(gallons: Double): String = "${gallons.toString().replace('.', ',')}${NO_BREAK_SPACE}gal"
 
 fun formatKm(km: Int?): String = if (km == null) "Sin dato" else "${formatNumber(km.toLong())}${NO_BREAK_SPACE}km"
 

@@ -29,6 +29,10 @@ data class DayReport(
     @SerialName("km_missing") val kmMissing: Int,
     val noted: Long?,
     val billed: Long,
+    @SerialName("fuel_noted") val fuelNoted: Long?,
+    @SerialName("fuel_billed") val fuelBilled: Long?,
+    /** Fuel invoices that do not say which vehicle they are for. */
+    @SerialName("fuel_without_plate") val fuelWithoutPlate: Int,
     val vehicles: List<VehicleDay>,
 )
 
@@ -42,6 +46,37 @@ data class VehicleDay(
     val billed: Long,
     @SerialName("passes") val billedCount: Int,
     val state: TollState,
+    val fuel: FuelDay?, // null: no fill was written or billed
+)
+
+/** The fills written by hand next to the fuel invoices. */
+@Serializable
+data class FuelDay(
+    val noted: Long?,
+    @SerialName("noted_gallons") val notedGallons: Double?,
+    val billed: Long?,
+    @SerialName("billed_gallons") val billedGallons: Double?,
+    val state: FuelState,
+)
+
+@Serializable
+enum class FuelState {
+    @SerialName("same") SAME,
+    @SerialName("different") DIFFERENT,
+    @SerialName("no_invoice") NO_INVOICE,
+    @SerialName("not_noted") NOT_NOTED,
+}
+
+/** The records of several days, newest first, and the vehicles to filter by. */
+@Serializable
+data class Records(val plates: List<String>, val days: List<DayReport>)
+
+/** What the user asks to see in the records. Without a plate, every vehicle. */
+data class RecordsFilter(
+    val start: LocalDate,
+    val end: LocalDate,
+    val plate: String? = null,
+    val onlyMismatched: Boolean = false,
 )
 
 /** The server compares the tolls; the app only says it in words. */
