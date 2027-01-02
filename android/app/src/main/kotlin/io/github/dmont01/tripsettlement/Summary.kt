@@ -14,6 +14,7 @@ enum class Grouping(val code: String) { FORTNIGHT("fortnight"), MONTH("month") }
 /** Results of one period. The server calculates them; the app only shows them. Whole pesos. */
 @Serializable
 data class Summary(
+    val demo: Boolean, // fictional figures
     val grouping: Grouping,
     @Serializable(DateAsText::class) val start: LocalDate,
     @Serializable(DateAsText::class) val end: LocalDate,

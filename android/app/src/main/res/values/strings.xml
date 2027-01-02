@@ -16,5 +16,18 @@
     <string name="error_connection">No se pudo conectar con el dashboard. Comprueba que está abierto en el computador.</string>
     <string name="error_answer">El dashboard respondió algo que la app no entiende. Puede que falte actualizar la app.</string>
     <string name="error_no_trips">El dashboard todavía no tiene viajes.</string>
-    <string name="error_not_demo">Este dashboard muestra datos reales. Por ahora la app solo funciona con la demo.</string>
+    <string name="error_not_demo">Este dashboard muestra datos reales. Para verlos, pulsa «Conexión» y escribe la dirección y la clave.</string>
+    <string name="error_connection_real">No se pudo conectar con el dashboard. Comprueba que el computador está encendido con el dashboard abierto, y que Tailscale está conectado en el celular.</string>
+    <string name="error_key">El dashboard no aceptó la clave. Pulsa «Conexión» y escríbela de nuevo.</string>
+    <string name="connection">Conexión</string>
+    <string name="connection_demo">Ahora ves la demo, con datos ficticios.</string>
+    <string name="connection_real">Conectada a %1$s</string>
+    <string name="connection_help">Para ver tus datos reales, escribe la dirección que da Tailscale en el computador y tu clave de acceso. Se guardan cifradas en este celular.</string>
+    <string name="address">Dirección</string>
+    <string name="address_problem">Debe ser como equipo.red.ts.net</string>
+    <string name="key">Clave de acceso</string>
+    <string name="key_problem">Debe tener 24 letras o números. Los guiones no importan.</string>
+    <string name="connect">Conectar</string>
+    <string name="disconnect">Borrar la clave y volver a la demo</string>
+    <string name="back">Volver</string>
 </resources>

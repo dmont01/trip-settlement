@@ -67,10 +67,12 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
 - `android/`: app de Android (Kotlin y Jetpack Compose, desde Android 9). Solo consulta y no
   calcula: los totales los da el servidor. En los emuladores, solo datos demo. Nunca lleva
   el logo, direcciones ni claves. `android/local.properties` (ruta del SDK) no se sube.
-  `DashboardApi.kt` (lee el servidor; rechaza datos reales mientras no haya acceso seguro),
+  `DashboardApi.kt` (lee el servidor; sin clave, rechaza los datos reales), `Connection.kt` y
+  `ConnectionScreen.kt` (dirección `https` de Tailscale y clave, escritas por el usuario),
+  `SecretFile.kt` (un archivo cifrado),
   `SummaryReader.kt` (pregunta y, sin conexión, usa la copia guardada), `SavedSummaries.kt` y
   `DeviceCipher.kt` (último resumen de quincena y de mes, cifrado y fuera de las copias de
-  seguridad), `SummaryViewModel.kt` (lo elegido), `Summary.kt` (datos), `Format.kt` (textos),
+  seguridad; cada copia sabe de qué dashboard es, y se borra si la clave ya no sirve), `SummaryViewModel.kt` (lo elegido), `Summary.kt` (datos), `Format.kt` (textos),
   `SummaryScreen.kt` (pantalla) y `Theme.kt` (los colores de `web/static/style.css`: cambiar
   ambos juntos).
 - `tests/test_android_contract.py`: avisa si cambia la API que usa la app.
@@ -95,8 +97,12 @@ $env:JAVA_HOME = "D:\Android\jbr"                            # el Java de Androi
 .\gradlew testDebugUnitTest                                 # pruebas sin dispositivo
 .\gradlew connectedDebugAndroidTest                         # pruebas en el dispositivo
 .\gradlew lintDebug                                         # revisar el código
+.\gradlew installRelease                                    # versión para el celular propio
 .\gradlew --stop                                            # no dejar Gradle encendido
 ```
+
+Celular real con datos reales: `docs/android-phone.md`. No ejecutar ahí
+`connectedDebugAndroidTest`: desinstala la app y se pierde la clave guardada.
 
 Para ver la demo en la app, desde la raíz. La demo usa el puerto 8001 para no confundirla con
 los datos reales (8000). `reverse` se repite cada vez que se abre el emulador:

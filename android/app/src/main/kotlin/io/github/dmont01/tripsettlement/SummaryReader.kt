@@ -18,9 +18,12 @@ data class Reading(
 class SummaryReader(
     private val api: DashboardApi,
     private val saved: SavedSummaries,
+    @param:StringRes private val noConnection: Int = R.string.error_connection,
     private val now: () -> LocalDateTime = LocalDateTime::now,
 ) {
     fun saved(grouping: Grouping): Reading = saved.read(grouping).toReading()
+
+    fun forget() = saved.clear()
 
     /** Every known problem becomes a message: no figure is shown unless all of it was read. */
     fun read(grouping: Grouping, day: LocalDate?): Reading = try {
@@ -29,7 +32,10 @@ class SummaryReader(
         if (summary.next == null) saved.save(SavedSummary(now(), summary))
         Reading(summary)
     } catch (_: IOException) {
-        saved(grouping).copy(problem = R.string.error_connection)
+        saved(grouping).copy(problem = noConnection)
+    } catch (_: WrongKeyException) {
+        forget() // after replacing the key, a lost phone stops showing figures
+        Reading(problem = R.string.error_key)
     } catch (_: NotDemoException) {
         Reading(problem = R.string.error_not_demo)
     } catch (_: NoTripsException) {

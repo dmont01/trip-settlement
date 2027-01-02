@@ -20,6 +20,7 @@ class SummaryScreenTest {
     val compose = createComposeRule()
 
     private val sample = Summary(
+        demo = true,
         grouping = Grouping.FORTNIGHT,
         start = LocalDate.of(2026, 11, 16), end = LocalDate.of(2026, 11, 30),
         previous = LocalDate.of(2026, 11, 1), next = null,
@@ -36,6 +37,7 @@ class SummaryScreenTest {
                 SummaryScreen(
                     SummaryState(grouping, reading, loading),
                     onRetry = { pressed += "retry" }, onGrouping = { pressed += it }, onPeriod = { pressed += it },
+                    onConnection = { pressed += "connection" },
                 )
             }
         }
@@ -65,6 +67,13 @@ class SummaryScreenTest {
         )))
         assertTile("Utilidad neta · margen -3 %", "-$\u00A0350.000", "Sin quincena anterior")
         assertTile("Viajes", "24", "Sin quincena anterior")
+    }
+
+    @Test
+    fun onlyTheDemoSaysItsDataIsFictional() {
+        show(Reading(sample.copy(demo = false)))
+        compose.onNodeWithText("Quincena 16–30 nov 2026").assertIsDisplayed()
+        compose.onNodeWithText("Datos ficticios", substring = true).assertDoesNotExist()
     }
 
     @Test

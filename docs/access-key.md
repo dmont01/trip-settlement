@@ -1,6 +1,7 @@
 # Clave de acceso
 
-La app de Android la necesitará para leer el resumen con datos reales. En tu computador, el
+La app de Android la usa para leer el resumen con datos reales: mira
+[android-phone.md](android-phone.md). En tu computador, el
 dashboard se sigue abriendo sin clave. La demo no usa clave, porque sus datos son ficticios.
 
 ## Crear la clave
