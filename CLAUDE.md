@@ -55,10 +55,14 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
 - `web/source.py`: origen de los datos. Por defecto, la demo (`data/demo/sheet.csv`).
   Con `TRIP_DATA=private`, Google Sheets en solo lectura, con la configuración de
   `data/private/` (ignorada por Git). Pasos en `docs/google-sheets.md`.
-  Solo acepta conexiones a `localhost`, porque la app no tiene inicio de sesión.
+- `web/access.py`: con datos reales, este computador entra sin clave; desde fuera hace falta la
+  clave de acceso y solo se puede leer el resumen. Una ruta nueva queda cerrada desde fuera.
+  `data/private/` guarda solo la huella de la clave. Pasos en `docs/access-key.md`.
 - `scripts/generate_demo_data.py`: regenera (sobrescribe) `data/demo/`; semilla fija.
 - `scripts/start_dashboard.py`: abre el dashboard con datos reales y el navegador; lo usa el
   acceso directo del escritorio. Al cerrar su ventana, se apaga.
+- `scripts/create_access_key.py`: crea o reemplaza la clave. La ejecuta el usuario, porque
+  muestra la clave una sola vez.
 - `tests/`: pytest, un archivo por módulo.
 - `android/`: app de Android (Kotlin y Jetpack Compose, desde Android 9). Solo consulta y no
   calcula: los totales los da el servidor. En los emuladores, solo datos demo. Nunca lleva

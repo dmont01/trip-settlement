@@ -56,7 +56,8 @@ Para volver a la demo en la misma terminal:
 $env:TRIP_DATA="demo"; .venv\Scripts\python -m uvicorn web.app:app
 ```
 
-La app no tiene inicio de sesión: con datos reales, úsala solo en tu equipo.
+Con datos reales, el dashboard completo solo se abre en tu equipo. Desde fuera hace falta una
+clave y solo se ve el resumen: mira [access-key.md](access-key.md).
 
 ## 4. Otras pestañas (opcionales)
 
