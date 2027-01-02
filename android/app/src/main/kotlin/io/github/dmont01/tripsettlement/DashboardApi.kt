@@ -19,11 +19,31 @@ class NoTripsException : Exception()
 class DashboardApi(private val address: String, private val get: (String) -> String = ::httpGet) {
     private val json = Json { ignoreUnknownKeys = true } // the web uses more fields than the app
 
-    /** The most recent fortnight. Blocks while it waits for the network. */
-    fun latestSummary(): Summary {
+    /**
+     * The period that contains `day`, or the most recent one without a day.
+     * Blocks while it waits for the network.
+     */
+    fun summary(grouping: Grouping, day: LocalDate? = null): Summary {
         if (!read<SourceAnswer>("/api/source").demo) throw NotDemoException()
-        val period = read<List<PeriodAnswer>>("/api/periods").lastOrNull() ?: throw NoTripsException()
-        return read<SummaryAnswer>("/api/periods/${period.start}/summary").toSummary(period)
+        val periods = read<List<PeriodAnswer>>("/api/periods?by=${grouping.code}") // oldest first
+        if (periods.isEmpty()) throw NoTripsException()
+        val starts = periods.map { LocalDate.parse(it.start) }
+        val index = if (day == null) starts.lastIndex else starts.indexOfLast { it <= day }.coerceAtLeast(0)
+        val answer = read<SummaryAnswer>("/api/periods/${starts[index]}/summary?by=${grouping.code}")
+        return Summary(
+            grouping = grouping,
+            start = starts[index],
+            end = LocalDate.parse(periods[index].end),
+            previous = starts.getOrNull(index - 1),
+            next = starts.getOrNull(index + 1),
+            net = answer.totals.net,
+            gross = answer.totals.gross,
+            costs = answer.totals.costs,
+            marginPercent = answer.margin,
+            trips = answer.totals.trips,
+            pendingTrips = answer.totals.pending,
+            changes = answer.changes,
+        )
     }
 
     private inline fun <reified T> read(path: String): T = json.decodeFromString(get(address + path))
@@ -36,25 +56,10 @@ private data class SourceAnswer(val demo: Boolean)
 private data class PeriodAnswer(val start: String, val end: String)
 
 @Serializable
-private data class SummaryAnswer(val totals: TotalsAnswer, val margin: Int, val changes: ChangesAnswer) {
-    fun toSummary(period: PeriodAnswer) = Summary(
-        start = LocalDate.parse(period.start),
-        end = LocalDate.parse(period.end),
-        net = totals.net,
-        gross = totals.gross,
-        costs = totals.costs,
-        marginPercent = margin,
-        trips = totals.trips,
-        pendingTrips = totals.pending,
-        changes = Changes(changes.net, changes.gross, changes.costs, changes.trips),
-    )
-}
+private data class SummaryAnswer(val totals: TotalsAnswer, val margin: Int, val changes: Changes)
 
 @Serializable
 private data class TotalsAnswer(val net: Long, val gross: Long, val costs: Long, val trips: Int, val pending: Int)
-
-@Serializable
-private data class ChangesAnswer(val net: Int?, val gross: Int?, val costs: Int?, val trips: Int?)
 
 private fun httpGet(url: String): String {
     val connection = URL(url).openConnection() as HttpURLConnection

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,9 +16,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,9 +36,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import java.time.LocalDate
 
 @Composable
-fun SummaryScreen(state: SummaryState, onRetry: () -> Unit) {
+fun SummaryScreen(
+    state: SummaryState,
+    onRetry: () -> Unit,
+    onGrouping: (Grouping) -> Unit,
+    onPeriod: (LocalDate) -> Unit,
+) {
+    val (summary, savedAt, problem) = state.reading
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -49,17 +62,51 @@ fun SummaryScreen(state: SummaryState, onRetry: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Header((state as? SummaryState.Ready)?.summary)
-            when (state) {
-                SummaryState.Loading -> Text(
-                    text = stringResource(R.string.loading),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                is SummaryState.Failed -> Problem(stringResource(state.message), onRetry)
-                is SummaryState.Ready -> Tiles(state.summary)
-            }
+            Header(summary)
+            GroupingChoice(state.grouping, onGrouping)
+            if (summary != null) PeriodButtons(summary, enabled = !state.loading, onPeriod)
+            if (state.loading) Note(stringResource(R.string.loading))
+            if (savedAt != null) Note(stringResource(R.string.saved_notice, formatMoment(savedAt)))
+            if (problem != null && !state.loading) Problem(stringResource(problem), onRetry)
+            if (summary != null) Tiles(summary)
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GroupingChoice(selected: Grouping, onGrouping: (Grouping) -> Unit) {
+    val names = mapOf(Grouping.FORTNIGHT to R.string.fortnight, Grouping.MONTH to R.string.month)
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        names.entries.forEachIndexed { index, (grouping, name) ->
+            SegmentedButton(
+                selected = grouping == selected,
+                onClick = { onGrouping(grouping) },
+                shape = SegmentedButtonDefaults.itemShape(index, names.size),
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = MaterialTheme.colorScheme.primary,
+                    activeContentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+            ) { Text(stringResource(name)) }
+        }
+    }
+}
+
+@Composable
+private fun PeriodButtons(summary: Summary, enabled: Boolean, onPeriod: (LocalDate) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        TextButton({ summary.previous?.let(onPeriod) }, enabled = enabled && summary.previous != null) {
+            Text("‹ ${stringResource(R.string.earlier)}")
+        }
+        TextButton({ summary.next?.let(onPeriod) }, enabled = enabled && summary.next != null) {
+            Text("${stringResource(R.string.later)} ›")
+        }
+    }
+}
+
+@Composable
+private fun Note(text: String) {
+    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable
@@ -77,7 +124,7 @@ private fun Tiles(summary: Summary) {
     Tile(
         label = stringResource(R.string.net_with_margin, summary.marginPercent),
         value = formatPesos(summary.net),
-        change = summary.changes.net,
+        change = formatChange(summary.changes.net, summary.grouping),
         changeColor = judged(summary.changes.net),
         valueStyle = MaterialTheme.typography.displaySmall,
         valueColor = if (summary.net < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
@@ -85,21 +132,21 @@ private fun Tiles(summary: Summary) {
     Tile(
         label = stringResource(R.string.gross),
         value = formatPesos(summary.gross),
-        change = summary.changes.gross,
+        change = formatChange(summary.changes.gross, summary.grouping),
         changeColor = judged(summary.changes.gross),
     )
     // More trips usually means more fuel, so a cost change is shown without judging it.
     Tile(
         label = stringResource(R.string.costs),
         value = formatPesos(summary.costs),
-        change = summary.changes.costs,
+        change = formatChange(summary.changes.costs, summary.grouping),
         changeColor = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     val trips = stringResource(R.string.trips)
     Tile(
         label = if (summary.pendingTrips > 0) "$trips · ${formatPending(summary.pendingTrips)}" else trips,
         value = summary.trips.toString(),
-        change = summary.changes.trips,
+        change = formatChange(summary.changes.trips, summary.grouping),
         changeColor = judged(summary.changes.trips),
     )
 }
@@ -115,8 +162,9 @@ private fun Header(summary: Summary?) {
             fontWeight = FontWeight.SemiBold,
         )
         if (summary != null) {
+            val name = stringResource(if (summary.grouping == Grouping.MONTH) R.string.month else R.string.fortnight)
             Text(
-                text = stringResource(R.string.fortnight, formatPeriod(summary.start, summary.end)),
+                text = "$name ${formatPeriod(summary.grouping, summary.start, summary.end)}",
                 color = MaterialTheme.colorScheme.onBackground,
                 style = MaterialTheme.typography.titleMedium,
             )
@@ -133,7 +181,7 @@ private fun Header(summary: Summary?) {
 private fun Tile(
     label: String,
     value: String,
-    change: Int?,
+    change: String,
     changeColor: Color,
     valueStyle: TextStyle = MaterialTheme.typography.headlineSmall,
     valueColor: Color = MaterialTheme.colorScheme.onSurface,
@@ -147,7 +195,7 @@ private fun Tile(
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             Text(value, color = valueColor, style = valueStyle, fontWeight = FontWeight.SemiBold)
-            Text(formatChange(change), color = changeColor, style = MaterialTheme.typography.bodyMedium)
+            Text(change, color = changeColor, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

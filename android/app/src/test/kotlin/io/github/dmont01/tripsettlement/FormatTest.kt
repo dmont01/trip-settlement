@@ -1,6 +1,7 @@
 package io.github.dmont01.tripsettlement
 
 import java.time.LocalDate
+import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -15,21 +16,29 @@ class FormatTest {
     }
 
     @Test
-    fun aPeriodShowsItsDaysMonthAndYear() {
-        assertEquals("16–31 dic 2026", formatPeriod(LocalDate.of(2026, 12, 16), LocalDate.of(2026, 12, 31)))
+    fun aFortnightShowsItsDaysAndAMonthDoesNot() {
+        val end = LocalDate.of(2026, 12, 31)
+        assertEquals("16–31 dic 2026", formatPeriod(Grouping.FORTNIGHT, LocalDate.of(2026, 12, 16), end))
+        assertEquals("dic 2026", formatPeriod(Grouping.MONTH, LocalDate.of(2026, 12, 1), end))
     }
 
     @Test
     fun aChangeSaysItsDirectionInWords() {
-        assertEquals("▲ 8\u00A0% vs. quincena anterior", formatChange(8))
-        assertEquals("▼ 4\u00A0% vs. quincena anterior", formatChange(-4))
-        assertEquals("Igual que la quincena anterior", formatChange(0))
-        assertEquals("Sin quincena anterior", formatChange(null))
+        assertEquals("▲ 8\u00A0% vs. quincena anterior", formatChange(8, Grouping.FORTNIGHT))
+        assertEquals("▼ 4\u00A0% vs. mes anterior", formatChange(-4, Grouping.MONTH))
+        assertEquals("Igual que la quincena anterior", formatChange(0, Grouping.FORTNIGHT))
+        assertEquals("Igual que el mes anterior", formatChange(0, Grouping.MONTH))
+        assertEquals("Sin mes anterior", formatChange(null, Grouping.MONTH))
     }
 
     @Test
     fun pendingTripsUseSingularAndPlural() {
         assertEquals("1 pendiente", formatPending(1))
         assertEquals("2 pendientes", formatPending(2))
+    }
+
+    @Test
+    fun aMomentShowsDateAndTime() {
+        assertEquals("1 ene 2027, 07:05", formatMoment(LocalDateTime.of(2027, 1, 1, 7, 5)))
     }
 }

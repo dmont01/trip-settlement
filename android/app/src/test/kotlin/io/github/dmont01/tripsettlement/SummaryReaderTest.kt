@@ -1,0 +1,131 @@
+package io.github.dmont01.tripsettlement
+
+import java.io.File
+import java.io.IOException
+import java.time.LocalDate
+import java.time.LocalDateTime
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+/** The answers in resources are the demo's. tests/test_android_contract.py keeps them equal. */
+class SummaryReaderTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private fun file(name: String) = javaClass.getResource("/$name.json")!!.readText()
+
+    private val answers = mutableMapOf(
+        "/api/source" to file("source"),
+        "/api/periods?by=fortnight" to file("periods-fortnight"),
+        "/api/periods?by=month" to file("periods-month"),
+        "/api/periods/2026-12-01/summary?by=fortnight" to file("summary-fortnight"),
+        "/api/periods/2026-12-01/summary?by=month" to file("summary-month"),
+    )
+    private val asked = mutableListOf<String>()
+    private var connected = true
+    private val savedAt = LocalDateTime.of(2027, 1, 1, 19, 45)
+
+    private val backwards = object : FileCipher {
+        override fun encrypt(plain: ByteArray) = plain.reversedArray()
+        override fun decrypt(secret: ByteArray) = secret.reversedArray()
+    }
+
+    private val reader by lazy {
+        val api = DashboardApi("") { path ->
+            asked += path
+            if (!connected) throw IOException()
+            answers[path] ?: error("Not saved: $path")
+        }
+        SummaryReader(api, SavedSummaries(folder.root, backwards)) { savedAt }
+    }
+
+    private fun anyPeriod(start: String) {
+        answers["/api/periods/$start/summary?by=fortnight"] = file("summary-fortnight")
+        answers["/api/periods/$start/summary?by=month"] = file("summary-month")
+    }
+
+    private val december = Summary(
+        grouping = Grouping.FORTNIGHT,
+        start = LocalDate.of(2026, 12, 1), end = LocalDate.of(2026, 12, 15),
+        previous = LocalDate.of(2026, 11, 16), next = null,
+        net = 5_047_000, gross = 9_640_000, costs = 4_593_000, marginPercent = 52,
+        trips = 18, pendingTrips = 4,
+        changes = Changes(net = -50, gross = -50, costs = -49, trips = -47),
+    )
+
+    @Test
+    fun theLastPeriodIsReadWithoutChangingAnyFigure() {
+        assertEquals(Reading(december), reader.read(Grouping.FORTNIGHT, null))
+        val month = december.copy(
+            grouping = Grouping.MONTH, end = LocalDate.of(2026, 12, 31), previous = LocalDate.of(2026, 11, 1),
+            changes = Changes(net = -70, gross = -70, costs = -70, trips = -70),
+        )
+        assertEquals(Reading(month), reader.read(Grouping.MONTH, null))
+    }
+
+    @Test
+    fun aDayOpensThePeriodThatContainsIt() {
+        listOf("2026-11-16", "2026-11-01", "2026-09-01").forEach(::anyPeriod)
+        fun start(grouping: Grouping, day: LocalDate) = reader.read(grouping, day).summary!!.start
+        assertEquals(LocalDate.of(2026, 11, 16), start(Grouping.FORTNIGHT, LocalDate.of(2026, 11, 30)))
+        assertEquals(LocalDate.of(2026, 11, 1), start(Grouping.FORTNIGHT, LocalDate.of(2026, 11, 1)))
+        assertEquals(LocalDate.of(2026, 11, 1), start(Grouping.MONTH, LocalDate.of(2026, 11, 30)))
+        val first = reader.read(Grouping.FORTNIGHT, LocalDate.of(2020, 1, 1)).summary!!
+        assertEquals(LocalDate.of(2026, 9, 1), first.start)
+        assertNull(first.previous)
+        assertEquals(LocalDate.of(2026, 9, 16), first.next)
+    }
+
+    @Test
+    fun withoutConnectionTheLastSummaryIsShownWithItsDate() {
+        reader.read(Grouping.FORTNIGHT, null)
+        connected = false
+        val copy = december.copy(previous = null) // there is nowhere to go without the dashboard
+        assertEquals(Reading(copy, savedAt, R.string.error_connection), reader.read(Grouping.FORTNIGHT, null))
+        // The month was never read, so there is nothing to show: not even the figures of the fortnight.
+        assertEquals(Reading(problem = R.string.error_connection), reader.read(Grouping.MONTH, null))
+    }
+
+    @Test
+    fun anOldPeriodDoesNotReplaceTheSavedSummary() {
+        anyPeriod("2026-11-16")
+        reader.read(Grouping.FORTNIGHT, null)
+        reader.read(Grouping.FORTNIGHT, LocalDate.of(2026, 11, 16))
+        assertEquals(LocalDate.of(2026, 12, 1), reader.saved(Grouping.FORTNIGHT).summary!!.start)
+    }
+
+    @Test
+    fun aDamagedCopyIsIgnored() {
+        reader.read(Grouping.FORTNIGHT, null)
+        folder.root.listFiles()!!.forEach { it.writeText("x") }
+        assertEquals(Reading(), reader.saved(Grouping.FORTNIGHT))
+    }
+
+    @Test
+    fun theFiguresAreNotWrittenInPlainText() {
+        reader.read(Grouping.FORTNIGHT, null)
+        val files = folder.root.listFiles()!!.map(File::readText)
+        assertEquals(1, files.size)
+        assertFalse(files.single().contains("5047000"))
+    }
+
+    @Test
+    fun realDataIsNeverAskedFor() {
+        answers["/api/source"] = """{"demo": false}"""
+        assertEquals(Reading(problem = R.string.error_not_demo), reader.read(Grouping.FORTNIGHT, null))
+        assertEquals(listOf("/api/source"), asked)
+    }
+
+    @Test
+    fun eachProblemHasItsMessage() {
+        // A missing figure is a problem, never a zero.
+        answers["/api/periods/2026-12-01/summary?by=fortnight"] = """{"margin": 52}"""
+        assertEquals(Reading(problem = R.string.error_answer), reader.read(Grouping.FORTNIGHT, null))
+        answers["/api/periods?by=fortnight"] = "[]"
+        assertEquals(Reading(problem = R.string.error_no_trips), reader.read(Grouping.FORTNIGHT, null))
+    }
+}

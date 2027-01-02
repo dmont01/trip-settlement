@@ -1,6 +1,7 @@
 package io.github.dmont01.tripsettlement
 
 import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlin.math.abs
 
 private val MONTHS = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
@@ -12,13 +13,25 @@ fun formatPesos(amount: Long): String {
     return "${if (amount < 0) "-" else ""}$$NO_BREAK_SPACE$digits"
 }
 
-fun formatPeriod(start: LocalDate, end: LocalDate): String =
-    "${start.dayOfMonth}–${end.dayOfMonth} ${MONTHS[start.monthValue - 1]} ${start.year}"
+fun formatPeriod(grouping: Grouping, start: LocalDate, end: LocalDate): String {
+    val month = "${MONTHS[start.monthValue - 1]} ${start.year}"
+    return if (grouping == Grouping.MONTH) month else "${start.dayOfMonth}–${end.dayOfMonth} $month"
+}
 
-fun formatChange(percent: Int?): String = when {
-    percent == null -> "Sin quincena anterior"
-    percent == 0 -> "Igual que la quincena anterior"
-    else -> "${if (percent > 0) "▲" else "▼"} ${abs(percent)}$NO_BREAK_SPACE% vs. quincena anterior"
+fun formatChange(percent: Int?, grouping: Grouping): String {
+    val (article, previous) = when (grouping) {
+        Grouping.FORTNIGHT -> "la" to "quincena anterior"
+        Grouping.MONTH -> "el" to "mes anterior"
+    }
+    return when {
+        percent == null -> "Sin $previous"
+        percent == 0 -> "Igual que $article $previous"
+        else -> "${if (percent > 0) "▲" else "▼"} ${abs(percent)}$NO_BREAK_SPACE% vs. $previous"
+    }
 }
 
 fun formatPending(count: Int): String = "$count ${if (count == 1) "pendiente" else "pendientes"}"
+
+fun formatMoment(moment: LocalDateTime): String =
+    "%d %s %d, %02d:%02d".format(
+        moment.dayOfMonth, MONTHS[moment.monthValue - 1], moment.year, moment.hour, moment.minute)
