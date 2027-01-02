@@ -1,4 +1,10 @@
 <resources>
     <string name="app_name">Trip Settlement</string>
-    <string name="empty_message">Aquí irá el resumen de tus viajes.</string>
+    <string name="summary_title">Resultado de viajes</string>
+    <string name="fortnight">Quincena %1$s</string>
+    <string name="sample_notice">Datos inventados</string>
+    <string name="net_with_margin">Utilidad neta · margen %1$d %%</string>
+    <string name="gross">Ingresos</string>
+    <string name="costs">Costos</string>
+    <string name="trips">Viajes</string>
 </resources>

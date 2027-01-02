@@ -1,4 +1,6 @@
 <resources>
     <color name="brand_navy">#1F3A5F</color>
     <color name="brand_orange">#FA7D2C</color>
+    <!-- Seen for an instant while the app opens. -->
+    <color name="page">#F9F9F9</color>
 </resources>
