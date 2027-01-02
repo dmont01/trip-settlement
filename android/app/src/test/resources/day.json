@@ -1,0 +1,25 @@
+{
+  "updated_at": null,
+  "yesterday": false,
+  "report": {
+    "day": "2026-12-15",
+    "trips": 1,
+    "pending": 1,
+    "km": null,
+    "km_missing": 1,
+    "noted": null,
+    "billed": 0,
+    "vehicles": [
+      {
+        "plate": "DEMO-03",
+        "trips": 1,
+        "km": null,
+        "noted": null,
+        "noted_passes": null,
+        "billed": 0,
+        "passes": 0,
+        "state": "none"
+      }
+    ]
+  }
+}

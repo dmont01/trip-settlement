@@ -1,7 +1,7 @@
 """Who can read the real data: this computer, or a phone that sends the access key.
 
 The dashboard only listens on this computer. A private tunnel can bring requests from
-the phone: those need the key and can only read the summary.
+the phone: those need the key and can only read the summary and the last day.
 """
 
 import hashlib
@@ -18,7 +18,7 @@ GROUPS, GROUP_SIZE = 6, 4  # 24 characters: 120 random bits, impossible to guess
 
 THIS_COMPUTER = {"127.0.0.1", "localhost"}
 TUNNEL_HEADERS = ("x-forwarded-", "forwarded", "tailscale-")
-SUMMARY_PATHS = re.compile(r"/api/(source|periods|periods/\d{4}-\d{2}-\d{2}/summary)")
+SUMMARY_PATHS = re.compile(r"/api/(source|day|periods|periods/\d{4}-\d{2}-\d{2}/summary)")
 
 
 def _fingerprint(key: str) -> str:

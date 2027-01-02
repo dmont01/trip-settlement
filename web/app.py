@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from settlement.credits import credit_statuses
+from settlement.day import day_report, day_to_show
 from settlement.expenses import Expense, expense_total, expenses_between, totals_by_kind
 from settlement.fleet import vehicle_results
 from settlement.invoices import Invoice, InvoiceError, billed_by_vehicle, fills_with_invoices, read_invoice
@@ -143,6 +144,26 @@ def data_source() -> dict:
         "gmail": [] if source.demo else [gmail.state(source.folder, n) for n in gmail.ACCOUNTS],
         "mail_checks": {} if source.demo else load_mail_checks(source.folder),
         "invoice_sheet": source.save_to_sheet is not None,
+    }
+
+
+def _updated_at() -> str | None:
+    """When the sheet was last read. The demo does not change."""
+    path = source.folder / "trips.csv"
+    if source.demo or not path.exists():
+        return None
+    return datetime.fromtimestamp(path.stat().st_mtime, gps.COLOMBIA).replace(tzinfo=None).isoformat(timespec="seconds")
+
+
+@app.get("/api/day")
+def last_day() -> dict:
+    """Yesterday or, without trips, the last day that has them."""
+    trips, today = _all_trips(), _today()
+    day = day_to_show(trips, today)
+    return {
+        "updated_at": _updated_at(),
+        "yesterday": day == today - timedelta(days=1),
+        "report": day and day_report(trips, read_tolls(invoices)[0], mileage, day),
     }
 
 

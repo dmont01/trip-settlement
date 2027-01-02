@@ -22,13 +22,14 @@ optional, run only when a button is pressed, and are turned off in the demo.
 
 ## Android app
 
-The summary is also an Android app (Android 9 or later). It is read-only: the server does every
-calculation. The last summary is kept encrypted to see it without a connection, and real data can
+The summary is also an Android app (Android 9 or later). It starts with the last day: trips,
+kilometers, and the tolls written down next to those invoiced. It is read-only: the server does
+every calculation. The last summary is kept encrypted to see it without a connection, and real data can
 only be read from another device with an access key.
 
 <p>
-  <img src="docs/images/android-fortnight.png" width="230" alt="Summary of a fortnight: net profit, income, costs and trips, each with its change">
-  <img src="docs/images/android-month.png" width="230" alt="The same summary for a month, in dark mode">
+  <img src="docs/images/android-fortnight.png" width="230" alt="The last day with its tolls, written and invoiced, above the summary of the fortnight">
+  <img src="docs/images/android-month.png" width="230" alt="Summary of a month in dark mode: net profit, income, costs and trips, each with its change">
   <img src="docs/images/android-offline.png" width="230" alt="Without a connection, the last saved summary with its date">
 </p>
 

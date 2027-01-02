@@ -18,7 +18,7 @@ sirve para comprobar la clave, pero no para recuperarla.
 | Desde | Sin clave | Con clave |
 | --- | --- | --- |
 | Tu computador | Todo | Todo |
-| Fuera | Nada | Solo leer el resumen, sin botones |
+| Fuera | Nada | Solo leer el resumen y el último día, sin botones |
 
 ## Si pierdes la clave o el celular
 

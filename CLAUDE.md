@@ -36,6 +36,8 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
   por sí solas; las de combustible cuentan como tanqueo si no estaban anotadas.
 - `settlement/tolls.py`: compara los peajes anotados con los facturados. Solo informa:
   nunca cambia los viajes ni la utilidad.
+- `settlement/day.py`: viajes, kilómetros y peajes de ayer o, si no hubo viajes, del último día que
+  los tenga. Peajes anotados y facturados van en columnas separadas; un dato que falta no es cero.
 - Viaje pagado tarde (`Fecha Pago`): solo el pago cambia de quincena; el ingreso y la
   utilidad siguen en la fecha del viaje.
 - `web/app.py`: rutas `/api/periods...`, por quincena o por mes
@@ -56,13 +58,15 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
   Con `TRIP_DATA=private`, Google Sheets en solo lectura, con la configuración de
   `data/private/` (ignorada por Git). Pasos en `docs/google-sheets.md`.
 - `web/access.py`: con datos reales, este computador entra sin clave; desde fuera hace falta la
-  clave de acceso y solo se puede leer el resumen. Una ruta nueva queda cerrada desde fuera.
+  clave de acceso y solo se puede leer el resumen y el último día. Una ruta nueva queda cerrada desde fuera.
   `data/private/` guarda solo la huella de la clave. Pasos en `docs/access-key.md`.
 - `scripts/generate_demo_data.py`: regenera (sobrescribe) `data/demo/`; semilla fija.
 - `scripts/start_dashboard.py`: abre el dashboard con datos reales y el navegador; lo usa el
   acceso directo del escritorio. Al cerrar su ventana, se apaga.
 - `scripts/create_access_key.py`: crea o reemplaza la clave. La ejecuta el usuario, porque
   muestra la clave una sola vez.
+- `scripts/start_android_app.py`: abre el emulador de Android Studio, lo conecta y abre la app; lo
+  usa otro acceso directo del escritorio.
 - `tests/`: pytest, un archivo por módulo.
 - `android/`: app de Android (Kotlin y Jetpack Compose, desde Android 9). Solo consulta y no
   calcula: los totales los da el servidor. Datos reales: solo en un celular propio o en el
@@ -75,7 +79,7 @@ FastAPI + HTML/JS sin frameworks ni paso de compilación. Sin base de datos.
   `DeviceCipher.kt` (último resumen de quincena y de mes, cifrado y fuera de las copias de
   seguridad; cada copia sabe de qué dashboard es, y se borra si la clave ya no sirve),
   `SummaryViewModel.kt` (lo elegido), `Summary.kt` (datos), `Format.kt` (textos),
-  `SummaryScreen.kt` (pantalla) y `Theme.kt` (los colores de `web/static/style.css`: cambiar
+  `Day.kt` y `DayCard.kt` (el último día), `SummaryScreen.kt` (pantalla) y `Theme.kt` (los colores de `web/static/style.css`: cambiar
   ambos juntos).
 - `tests/test_android_contract.py`: avisa si cambia la API que usa la app.
 

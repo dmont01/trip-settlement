@@ -56,6 +56,9 @@ class DashboardApi(
         )
     }
 
+    /** Yesterday or, without trips, the last day that has them. */
+    fun day(): DayAnswer = read("/api/day")
+
     private inline fun <reified T> read(path: String): T = json.decodeFromString(get(address + path))
 }
 

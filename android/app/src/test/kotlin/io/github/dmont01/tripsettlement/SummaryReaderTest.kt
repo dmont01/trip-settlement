@@ -20,6 +20,7 @@ class SummaryReaderTest {
 
     private val answers = mutableMapOf(
         "/api/source" to file("source"),
+        "/api/day" to file("day"),
         "/api/periods?by=fortnight" to file("periods-fortnight"),
         "/api/periods?by=month" to file("periods-month"),
         "/api/periods/2026-12-01/summary?by=fortnight" to file("summary-fortnight"),
@@ -28,6 +29,7 @@ class SummaryReaderTest {
     private val asked = mutableListOf<String>()
     private var connected = true
     private val savedAt = LocalDateTime.of(2027, 1, 1, 19, 45)
+    private var now = savedAt
 
     private var keyAccepted = true
 
@@ -39,7 +41,7 @@ class SummaryReaderTest {
             if (!keyAccepted) throw WrongKeyException()
             answers[path] ?: error("Not saved: $path")
         }
-        return SummaryReader(api, SavedSummaries(folder.root, Backwards, address)) { savedAt }
+        return SummaryReader(api, SavedSummaries(folder.root, Backwards, address)) { now }
     }
 
     private val reader by lazy { readerOf("http://demo", key = null) } // the folder does not exist yet
@@ -49,6 +51,14 @@ class SummaryReaderTest {
         answers["/api/periods/$start/summary?by=fortnight"] = file("summary-fortnight")
         answers["/api/periods/$start/summary?by=month"] = file("summary-month")
     }
+
+    private val lastDay = DayAnswer(
+        updatedAt = null, yesterday = false,
+        report = DayReport(
+            LocalDate.of(2026, 12, 15), trips = 1, pending = 1, km = null, kmMissing = 1, noted = null, billed = 0,
+            vehicles = listOf(VehicleDay("DEMO-03", 1, null, null, null, 0, 0, TollState.NONE)),
+        ),
+    )
 
     private val december = Summary(
         demo = true,
@@ -62,12 +72,12 @@ class SummaryReaderTest {
 
     @Test
     fun theLastPeriodIsReadWithoutChangingAnyFigure() {
-        assertEquals(Reading(december), reader.read(Grouping.FORTNIGHT, null))
+        assertEquals(Reading(december, lastDay), reader.read(Grouping.FORTNIGHT, null))
         val month = december.copy(
             grouping = Grouping.MONTH, end = LocalDate.of(2026, 12, 31), previous = LocalDate.of(2026, 11, 1),
             changes = Changes(net = -70, gross = -70, costs = -70, trips = -70),
         )
-        assertEquals(Reading(month), reader.read(Grouping.MONTH, null))
+        assertEquals(Reading(month, lastDay), reader.read(Grouping.MONTH, null))
     }
 
     @Test
@@ -88,7 +98,7 @@ class SummaryReaderTest {
         reader.read(Grouping.FORTNIGHT, null)
         connected = false
         val copy = december.copy(previous = null) // there is nowhere to go without the dashboard
-        assertEquals(Reading(copy, savedAt, R.string.error_connection), reader.read(Grouping.FORTNIGHT, null))
+        assertEquals(Reading(copy, lastDay, savedAt, R.string.error_connection), reader.read(Grouping.FORTNIGHT, null))
         // The month was never read, so there is nothing to show: not even the figures of the fortnight.
         assertEquals(Reading(problem = R.string.error_connection), reader.read(Grouping.MONTH, null))
     }
@@ -126,7 +136,7 @@ class SummaryReaderTest {
     @Test
     fun withTheKeyRealDataIsReadAndNotCalledDemo() {
         answers["/api/source"] = """{"demo": false}"""
-        assertEquals(Reading(december.copy(demo = false)), real.read(Grouping.FORTNIGHT, null))
+        assertEquals(Reading(december.copy(demo = false), lastDay), real.read(Grouping.FORTNIGHT, null))
     }
 
     @Test
@@ -143,6 +153,17 @@ class SummaryReaderTest {
         keyAccepted = false
         assertEquals(Reading(problem = R.string.error_key), real.read(Grouping.FORTNIGHT, null))
         assertEquals(0, folder.root.listFiles()!!.size)
+    }
+
+    @Test
+    fun theMomentOfTheLastUpdateIsKeptWithoutConnection() {
+        answers["/api/day"] = """{"updated_at": "2027-01-01T15:03:00", "yesterday": true, "report": null}"""
+        reader.read(Grouping.FORTNIGHT, null)
+        connected = false
+        val day = reader.read(Grouping.FORTNIGHT, null).day
+        assertEquals(DayAnswer(LocalDateTime.of(2027, 1, 1, 15, 3), yesterday = true, report = null), day)
+        now = savedAt.plusDays(1) // the same copy, opened the next day
+        assertEquals(false, reader.read(Grouping.FORTNIGHT, null).day!!.yesterday)
     }
 
     @Test
